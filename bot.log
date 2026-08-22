@@ -1,8 +1,0 @@
-
-> @master-bot/bot@1.0.0 start C:\Users\Joshu\Projects\_repositories\GitHub\Master-Bot\apps\bot
-> pnpm with-env node dist/index.js
-
-
-> @master-bot/bot@1.0.0 with-env C:\Users\Joshu\Projects\_repositories\GitHub\Master-Bot\apps\bot
-> dotenv -e ../../.env -- "node" "dist/index.js"
-
