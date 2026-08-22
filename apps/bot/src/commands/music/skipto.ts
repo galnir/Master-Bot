@@ -38,7 +38,7 @@ export class SkipToCommand extends Command {
 		const { client } = container;
 		const position = interaction.options.getInteger('position', true);
 
-		const queue = client.music.queues.get(interaction.guildId!);
+		const queue = client.queues.get(interaction.guildId!);
 		const length = await queue.count();
 		if (position > length || position < 1) {
 			return await interaction.reply(

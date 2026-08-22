@@ -23,12 +23,11 @@ export class inPlayerVoiceChannel extends Precondition {
 		const voiceChannel = member.voice!.channel as VoiceBasedChannel;
 
 		const { client } = container;
-		const queue = client.music.queues.get(interaction.guildId!);
+		const player = client.music.players.get(interaction.guildId!);
 
-		const queueVoiceChannel = queue.voiceChannel;
-		if (queueVoiceChannel && queueVoiceChannel.id !== voiceChannel.id) {
+		if (player?.voiceChannelId && player.voiceChannelId !== voiceChannel.id) {
 			return this.error({
-				message: `You're in the wrong channel! Join <#${queueVoiceChannel?.id}>`
+				message: `You're in the wrong channel! Join <#${player.voiceChannelId}>`
 			});
 		}
 

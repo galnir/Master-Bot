@@ -1,10 +1,9 @@
-import { Collection } from 'discord.js';
 import { readFileSync } from 'fs';
 import type { Redis, RedisKey } from 'ioredis';
 import { join, resolve } from 'path';
-import { Queue } from './Queue';
-import type { QueueClient } from './QueueClient';
 import Logger from '../../logger';
+// @ts-ignore - lavalink-client is ESM, project is CJS
+import type { QueueStoreManager, StoredQueue } from 'lavalink-client';
 
 interface RedisCommand {
 	name: string;
@@ -38,14 +37,10 @@ export interface ExtendedRedis extends Redis {
 	rpopset: (source: RedisKey, destination: RedisKey) => Promise<string | null>;
 }
 
-export class QueueStore extends Collection<string, Queue> {
+export class QueueStore implements QueueStoreManager {
 	public redis: ExtendedRedis;
 
-	public constructor(
-		public readonly client: QueueClient,
-		redis: Redis
-	) {
-		super();
+	public constructor(redis: Redis) {
 		this.redis = redis as any;
 		// Redis Errors
 		redis.on('error', err => {
@@ -66,42 +61,33 @@ export class QueueStore extends Collection<string, Queue> {
 		}
 	}
 
-	public get(key: string): Queue {
-		let queue = super.get(key);
-		if (!queue) {
-			queue = new Queue(this, key);
-			this.set(key, queue);
+	private key(guildId: string): string {
+		return `lavalinkqueue_${guildId}`;
+	}
+
+	async get(guildId: string): Promise<string | undefined> {
+		const result = await this.redis.get(this.key(guildId));
+		return result ?? undefined;
+	}
+
+	async set(guildId: string, value: string | StoredQueue): Promise<void> {
+		const data = typeof value === 'string' ? value : this.stringify(value);
+		await this.redis.set(this.key(guildId), data);
+	}
+
+	async delete(guildId: string): Promise<void> {
+		await this.redis.del(this.key(guildId));
+	}
+
+	async parse(value: string | StoredQueue): Promise<Partial<StoredQueue>> {
+		if (typeof value === 'string') {
+			return JSON.parse(value);
 		}
-		return queue;
+		return value;
 	}
 
-	public async start() {
-		const guilds = await this.getPlayingEntries();
-		await Promise.all(guilds.map(guild => this.get(guild).start()));
-	}
-
-	private async getPlayingEntries(): Promise<string[]> {
-		const guilds = new Set<string>();
-
-		let cursor = '0';
-		do {
-			// `scan` returns a tuple with the next cursor (which must be used for the
-			// next iteration) and an array of the matching keys. The iterations end when
-			// cursor becomes '0' again.
-			const response = await this.redis.scan(
-				cursor,
-				'MATCH',
-				'music.*.position'
-			);
-			[cursor] = response;
-
-			for (const key of response[1]) {
-				// Slice 'skyra.a.' from the start, and '.p' from the end:
-				const id = key.slice(8, -2);
-				guilds.add(id);
-			}
-		} while (cursor !== '0');
-
-		return [...guilds];
+	stringify(value: StoredQueue | string): string {
+		if (typeof value === 'string') return value;
+		return JSON.stringify(value);
 	}
 }

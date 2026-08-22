@@ -86,7 +86,7 @@ export class PlayCommand extends Command {
 			);
 		}
 
-		const { music } = client;
+		// music is used via client.queues below
 
 		const voiceChannel = (interaction.member as GuildMember).voice.channel;
 
@@ -97,12 +97,12 @@ export class PlayCommand extends Command {
 			});
 		}
 
-		let queue = music.queues.get(interaction.guildId!);
+		let queue = client.queues.get(interaction.guildId!);
 		await queue.setTextChannelID(interaction.channel!.id);
 
 		if (!queue.player) {
-			const player = queue.createPlayer();
-			await player.connect(voiceChannel.id, { deafened: true });
+			const player = queue.createPlayer(voiceChannel.id, interaction.channel!.id);
+			await player.connect();
 		}
 
 		let tracks: Song[] = [];

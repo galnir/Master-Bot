@@ -18,16 +18,24 @@ export class GintamaCommand extends Command {
 		interaction: Command.ChatInputCommandInteraction
 	) {
 		try {
+			if (!env.GIPHY_API)
+				return await interaction.reply({
+					content: 'GIF feature is not configured. Please contact an admin.'
+				});
+
 			const response = await fetch(
-				`https://tenor.googleapis.com/v2/search?key=${env.TENOR_API}&q=gintama&limit=1&random=true`
+				`https://api.giphy.com/v1/gifs/random?api_key=${env.GIPHY_API}&tag=gintama&rating=pg-13`
 			);
 			const json = await response.json();
-			if (!json.results)
+
+			if (!json.data || !json.data.images)
 				return await interaction.reply({
 					content: 'Something went wrong! Please try again later.'
 				});
 
-			return await interaction.reply({ content: json.results[0].url });
+			return await interaction.reply({
+				content: json.data.images.original.url
+			});
 		} catch (e) {
 			return await interaction.reply({
 				content: 'Something went wrong! Please try again later.'

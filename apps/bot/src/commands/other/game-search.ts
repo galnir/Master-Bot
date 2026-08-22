@@ -4,12 +4,66 @@ import { PaginatedMessage } from '@sapphire/discord.js-utilities';
 import { env } from '../../env';
 import axios from 'axios';
 
+interface IGDBCompany {
+	company: { name: string };
+	developer: boolean;
+	publisher: boolean;
+}
+
+interface IGDBGame {
+	id: number;
+	name: string;
+	first_release_date?: number;
+	summary?: string;
+	rating?: number;
+	cover?: { url: string };
+	screenshots?: { url: string }[];
+	genres?: { name: string }[];
+	platforms?: { name: string }[];
+	involved_companies?: IGDBCompany[];
+	game_modes?: { name: string }[];
+	themes?: { name: string }[];
+	url?: string;
+}
+
+let igdbAccessToken: string | null = null;
+let igdbTokenExpiresAt = 0;
+
+async function getIGDBAccessToken(): Promise<string> {
+	if (igdbAccessToken && Date.now() < igdbTokenExpiresAt) {
+		return igdbAccessToken;
+	}
+
+	const clientId = env.IGDB_CLIENT_ID;
+	const clientSecret = env.IGDB_CLIENT_SECRET;
+
+	if (!clientId || !clientSecret) {
+		throw new Error('IGDB credentials not configured');
+	}
+
+	const response = await axios.post(
+		'https://id.twitch.tv/oauth2/token',
+		null,
+		{
+			params: {
+				client_id: clientId,
+				client_secret: clientSecret,
+				grant_type: 'client_credentials'
+			}
+		}
+	);
+
+	igdbAccessToken = response.data.access_token;
+	igdbTokenExpiresAt = Date.now() + (response.data.expires_in - 60) * 1000;
+	return igdbAccessToken!;
+}
+
 @ApplyOptions<Command.Options>({
 	name: 'game-search',
 	description: 'Search for video game information',
 	preconditions: ['isCommandDisabled']
 })
-export class ChuckNorrisCommand extends Command {
+export class GameSearchCommand extends Command {
 	public override registerApplicationCommands(registry: Command.Registry) {
 		registry.registerChatInputCommand(builder =>
 			builder
@@ -27,16 +81,16 @@ export class ChuckNorrisCommand extends Command {
 	public override async chatInputRun(
 		interaction: Command.ChatInputCommandInteraction
 	) {
-		if (!env.RAWG_API) {
+		if (!env.IGDB_CLIENT_ID || !env.IGDB_CLIENT_SECRET) {
 			return interaction.reply({
-				content: 'This command is disabled because the RAWG API key is not set.'
+				content:
+					'This command is disabled because the IGDB API credentials are not set.'
 			});
 		}
 
 		const title = interaction.options.getString('game', true);
-		const filteredTitle = this.filterTitle(title);
 
-		const game = await this.getGameDetails(filteredTitle);
+		const game = await this.searchGame(title);
 
 		if (!game) {
 			return interaction.reply({
@@ -46,27 +100,22 @@ export class ChuckNorrisCommand extends Command {
 
 		const PaginatedEmbed = new PaginatedMessage();
 
-		const firstPageTuple: string[] = []; // releaseDate, esrbRating, userRating
+		const releaseDate = game.first_release_date
+			? new Date(game.first_release_date * 1000).toLocaleDateString()
+			: 'TBA';
 
-		if (game.tba) {
-			firstPageTuple.push('TBA');
-		} else if (!game.released) {
-			firstPageTuple.push('None Listed');
-		} else {
-			firstPageTuple.push(game.released);
-		}
+		const rating = game.rating
+			? Math.round(game.rating / 10) + '/10'
+			: 'None Listed';
 
-		if (!game.esrb_rating) {
-			firstPageTuple.push('None Listed');
-		} else {
-			firstPageTuple.push(game.esrb_rating.name);
-		}
+		const coverUrl = game.cover
+			? `https:${game.cover.url.replace('t_thumb', 't_cover_big')}`
+			: '';
 
-		if (!game.rating) {
-			firstPageTuple.push('None Listed');
-		} else {
-			firstPageTuple.push(game.rating + '/5');
-		}
+		const screenshotUrl =
+			game.screenshots && game.screenshots.length > 0
+				? `https:${game.screenshots[0].url.replace('t_thumb', 't_screenshot_big')}`
+				: coverUrl;
 
 		PaginatedEmbed.addPageEmbed(embed =>
 			embed
@@ -74,161 +123,161 @@ export class ChuckNorrisCommand extends Command {
 				.setDescription(
 					'>>> ' +
 						'**Game Description**\n' +
-						game.description_raw.slice(0, 2000) +
+						(game.summary
+							? game.summary.slice(0, 2000)
+							: 'No description available') +
 						'...'
 				)
 				.setColor('Grey')
-				.setThumbnail(game.background_image)
+				.setThumbnail(coverUrl)
 				.addFields(
-					{ name: 'Released', value: '> ' + firstPageTuple[0], inline: true },
 					{
-						name: 'ESRB Rating',
-						value: '> ' + firstPageTuple[1],
+						name: 'Released',
+						value: '> ' + releaseDate,
 						inline: true
 					},
-					{ name: 'Score', value: '> ' + firstPageTuple[2], inline: true }
+					{
+						name: 'Rating',
+						value: '> ' + rating,
+						inline: true
+					},
+					{
+						name: 'Themes',
+						value:
+							'> ' +
+							(game.themes
+								?.map(t => t.name)
+								.join(', ') || 'None Listed'),
+						inline: true
+					}
 				)
 				.setTimestamp()
 		);
 
-		const developerArray: string[] = [];
-		if (game.developers.length) {
-			for (let i = 0; i < game.developers.length; ++i) {
-				developerArray.push(game.developers[i].name);
+		const developers: string[] = [];
+		const publishers: string[] = [];
+		if (game.involved_companies) {
+			for (const ic of game.involved_companies) {
+				if (ic.developer) developers.push(ic.company.name);
+				if (ic.publisher) publishers.push(ic.company.name);
 			}
-		} else {
-			developerArray.push('None Listed');
 		}
 
-		const publisherArray: string[] = [];
-		if (game.publishers.length) {
-			for (let i = 0; i < game.publishers.length; ++i) {
-				publisherArray.push(game.publishers[i].name);
-			}
-		} else {
-			publisherArray.push('None Listed');
-		}
-
-		const platformArray: string[] = [];
-		if (game.platforms.length) {
-			for (let i = 0; i < game.platforms.length; ++i) {
-				platformArray.push(game.platforms[i].platform.name);
-			}
-		} else {
-			platformArray.push('None Listed');
-		}
-
-		const genreArray: string[] = [];
-		if (game.genres.length) {
-			for (let i = 0; i < game.genres.length; ++i) {
-				genreArray.push(game.genres[i].name);
-			}
-		} else {
-			genreArray.push('None Listed');
-		}
-
-		const retailerArray: string[] = [];
-		if (game.stores.length) {
-			for (let i = 0; i < game.stores.length; ++i) {
-				retailerArray.push(
-					`[${game.stores[i].store.name}](${game.stores[i].url})`
-				);
-			}
-		} else {
-			retailerArray.push('None Listed');
-		}
+		const platformArray =
+			game.platforms?.map(p => p.name) ?? [];
+		const genreArray =
+			game.genres?.map(g => g.name) ?? [];
+		const gameModes =
+			(game as any).game_modes?.map((m: any) => m.name) ?? [];
 
 		PaginatedEmbed.addPageEmbed(embed =>
 			embed
 				.setTitle(`Game Info: ${game.name}`)
 				.setColor('Grey')
-				.setThumbnail(game.background_image_additional ?? game.background_image)
-				// Row 1
+				.setThumbnail(screenshotUrl)
 				.addFields(
 					{
-						name: developerArray.length == 1 ? 'Developer' : 'Developers',
-						value: '> ' + developerArray.toString().replace(/,/g, ', '),
+						name:
+							developers.length === 1
+								? 'Developer'
+								: 'Developers',
+						value:
+							'> ' +
+							(developers.length
+								? developers.join(', ')
+								: 'None Listed'),
 						inline: true
 					},
 					{
-						name: publisherArray.length == 1 ? 'Publisher' : 'Publishers',
-						value: '> ' + publisherArray.toString().replace(/,/g, ', '),
+						name:
+							publishers.length === 1
+								? 'Publisher'
+								: 'Publishers',
+						value:
+							'> ' +
+							(publishers.length
+								? publishers.join(', ')
+								: 'None Listed'),
 						inline: true
 					},
 					{
-						name: platformArray.length == 1 ? 'Platform' : 'Platforms',
-						value: '> ' + platformArray.toString().replace(/,/g, ', '),
+						name:
+							platformArray.length === 1
+								? 'Platform'
+								: 'Platforms',
+						value:
+							'> ' +
+							(platformArray.length
+								? platformArray.join(', ')
+								: 'None Listed'),
 						inline: true
 					}
 				)
-				// Row 2
 				.addFields(
 					{
-						name: genreArray.length == 1 ? 'Genre' : 'Genres',
-						value: '> ' + genreArray.toString().replace(/,/g, ', '),
+						name:
+							genreArray.length === 1 ? 'Genre' : 'Genres',
+						value:
+							'> ' +
+							(genreArray.length
+								? genreArray.join(', ')
+								: 'None Listed'),
 						inline: true
 					},
 					{
-						name: retailerArray.length == 1 ? 'Retailer' : 'Retailers',
+						name:
+							gameModes.length === 1
+								? 'Game Mode'
+								: 'Game Modes',
 						value:
 							'> ' +
-							retailerArray.toString().replace(/,/g, ', ').replace(/`/g, '')
+							(gameModes.length
+								? gameModes.join(', ')
+								: 'None Listed'),
+						inline: true
 					}
 				)
 				.setTimestamp()
 		);
+
 		if (PaginatedEmbed.actions.size > 0)
-			PaginatedEmbed.actions.delete('@sapphire/paginated-messages.goToPage');
+			PaginatedEmbed.actions.delete(
+				'@sapphire/paginated-messages.goToPage'
+			);
 		return PaginatedEmbed.run(interaction);
 	}
 
-	private filterTitle(title: string) {
-		return title.replace(/ /g, '-').replace(/' /g, '').toLowerCase();
-	}
+	private async searchGame(query: string): Promise<IGDBGame | null> {
+		try {
+			const token = await getIGDBAccessToken();
 
-	private getGameDetails(query: string): Promise<any> {
-		return new Promise(async function (resolve, reject) {
-			const url = `https://api.rawg.io/api/games/${encodeURIComponent(
-				query
-			)}?key=${env.RAWG_API}`;
-			try {
-				const response = await axios.get(url);
-				if (response.status === 429) {
-					reject(':x: Rate Limit exceeded. Please try again in a few minutes.');
+			const searchResponse = await axios.post(
+				'https://api.igdb.com/v4/games',
+				`search "${query.replace(/"/g, '\\"')}";\nfields name,first_release_date,summary,rating,cover.url,screenshots.url,genres.name,platforms.name,involved_companies.company.name,involved_companies.developer,involved_companies.publisher,themes.name,url;`,
+				{
+					headers: {
+						'Client-ID': env.IGDB_CLIENT_ID!,
+						Authorization: `Bearer ${token}`,
+						'Content-Type': 'text/plain'
+					}
 				}
-				if (response.status === 503) {
-					reject(
-						':x: The service is currently unavailable. Please try again later.'
-					);
-				}
-				if (response.status === 404) {
-					reject(`:x: Error: ${query} was not found`);
-				}
-				if (response.status !== 200) {
-					reject(
-						':x: There was a problem getting game from the API, make sure you entered a valid game tittle'
-					);
-				}
+			);
 
-				let body = response.data;
-				if (body.redirect) {
-					const redirect = await axios.get(
-						`https://api.rawg.io/api/games/${body.slug}?key=${env.RAWG_API}`
-					);
-					body = redirect.data;
-				}
-				// 'id' is the only value that must be present to all valid queries
-				if (!body.id) {
-					reject(
-						':x: There was a problem getting data from the API, make sure you entered a valid game title'
-					);
-				}
-				resolve(body);
-			} catch (e) {
-				reject(
-					'There was a problem getting data from the API, make sure you entered a valid game title'
+			const games = searchResponse.data as IGDBGame[];
+			if (!games || games.length === 0) {
+				return null;
+			}
+
+			return games[0];
+		} catch (error: any) {
+			if (error.response?.status === 429) {
+				throw new Error(
+					'Rate limit exceeded. Please try again in a few minutes.'
 				);
 			}
-		});
+			throw new Error(
+				'There was a problem getting data from the API, make sure you entered a valid game title'
+			);
+		}
 	}
 }

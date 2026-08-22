@@ -9,8 +9,9 @@ export const env = createEnv({
 	clientPrefix: 'PUBLIC_',
 	server: {
 		DISCORD_TOKEN: z.string(),
-		TENOR_API: z.string(),
-		RAWG_API: z.string().optional(),
+		GIPHY_API: z.string().optional(),
+		IGDB_CLIENT_ID: z.string().optional(),
+		IGDB_CLIENT_SECRET: z.string().optional(),
 		// Redis
 		REDIS_HOST: z.string().optional(),
 		REDIS_PORT: z.string().optional(),
@@ -22,7 +23,9 @@ export const env = createEnv({
 		LAVA_PASS: z.string().optional(),
 		LAVA_SECURE: z.string().optional(),
 		SPOTIFY_CLIENT_ID: z.string().optional(),
-		SPOTIFY_CLIENT_SECRET: z.string().optional()
+		SPOTIFY_CLIENT_SECRET: z.string().optional(),
+		TWITCH_CLIENT_ID: z.string().optional(),
+		TWITCH_CLIENT_SECRET: z.string().optional()
 	},
 	client: {},
 	/**

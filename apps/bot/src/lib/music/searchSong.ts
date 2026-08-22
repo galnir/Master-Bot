@@ -1,5 +1,4 @@
 import { container } from '@sapphire/framework';
-import { SpotifyItemType } from '@lavaclient/spotify';
 import { Song } from './classes/Song';
 import type { User } from 'discord.js';
 
@@ -7,103 +6,76 @@ export default async function searchSong(
 	query: string,
 	user: User
 ): Promise<[string, Song[]]> {
+	return searchSongWithSource(query, user, 'ytmsearch');
+}
+
+export async function searchSongWithSource(
+	query: string,
+	user: User,
+	source: 'ytmsearch' | 'ytsearch' | 'scsearch' | 'bcsearch' | string
+): Promise<[string, Song[]]> {
 	const { client } = container;
 	let tracks: Song[] = [];
-	let response;
 	let displayMessage = '';
 	const { avatar, defaultAvatarURL, id, displayName } = user;
 
-	if (client.music.spotify.isSpotifyUrl(query)) {
-		const item = await client.music.spotify.load(query);
-		switch (item?.type) {
-			case SpotifyItemType.Track:
-				const track = await item.resolveYoutubeTrack();
+	const requester = {
+		avatar,
+		defaultAvatarURL,
+		id,
+		name: displayName
+	};
+
+	try {
+		const nodes = client.music.nodeManager.leastUsedNodes();
+		const node = nodes[0];
+		if (!node) {
+			displayMessage = ':x: No Lavalink node available!';
+			return [displayMessage, tracks];
+		}
+
+		const result = await node.search(
+			{ query, source: source as any },
+			user
+		);
+
+		if (!result || !result.tracks || result.tracks.length === 0) {
+			displayMessage = ":x: Couldn't find what you were looking for :(";
+			return [displayMessage, tracks];
+		}
+
+		switch (result.loadType) {
+			case 'track':
 				tracks = [
-					new Song(track, Date.now(), {
-						avatar,
-						defaultAvatarURL,
-						id,
-						name: displayName
-					})
+					new Song(result.tracks[0], Date.now(), requester, query)
 				];
-				displayMessage = `Queued track [**${item.name}**](${query}).`;
+				displayMessage = `Queued [**${result.tracks[0].info.title}**](${result.tracks[0].info.uri})`;
 				break;
-			case SpotifyItemType.Artist:
-				response = await item.resolveYoutubeTracks();
-				response.forEach(track =>
+			case 'playlist':
+				result.tracks.forEach(track =>
 					tracks.push(
-						new Song(track, Date.now(), {
-							avatar,
-							defaultAvatarURL,
-							id,
-							name: displayName
-						})
+						new Song(track, Date.now(), requester, query)
 					)
 				);
-				displayMessage = `Queued the **Top ${tracks.length} tracks** for [**${item.name}**](${query}).`;
+				displayMessage = `Queued playlist [**${result.playlist?.name ?? 'Unknown'}**](${query}), it has a total of **${tracks.length}** tracks.`;
 				break;
-			case SpotifyItemType.Album:
-			case SpotifyItemType.Playlist:
-				response = await item.resolveYoutubeTracks();
-				response.forEach(track =>
-					tracks.push(
-						new Song(track, Date.now(), {
-							avatar,
-							defaultAvatarURL,
-							id,
-							name: displayName
-						})
-					)
-				);
-				displayMessage = `Queued **${
-					tracks.length
-				} tracks** from ${SpotifyItemType[item.type].toLowerCase()} [**${
-					item.name
-				}**](${query}).`;
+			case 'search':
+				const [track] = result.tracks;
+				tracks = [
+					new Song(track, Date.now(), requester, query)
+				];
+				displayMessage = `Queued [**${track.info.title}**](${track.info.uri})`;
 				break;
+			case 'empty':
+			case 'error':
 			default:
 				displayMessage = ":x: Couldn't find what you were looking for :(";
 				return [displayMessage, tracks];
 		}
+
 		return [displayMessage, tracks];
-	} else {
-		const results = await client.music.rest.loadTracks(
-			/^https?:\/\//.test(query) ? query : `ytsearch:${query}`
-		);
-
-		switch (results.loadType) {
-			case 'LOAD_FAILED':
-			case 'NO_MATCHES':
-				displayMessage = ":x: Couldn't find what you were looking for :(";
-				return [displayMessage, tracks];
-			case 'PLAYLIST_LOADED':
-				results.tracks.forEach((track: any) =>
-					tracks.push(
-						new Song(track, Date.now(), {
-							avatar,
-							defaultAvatarURL,
-							id,
-							name: displayName
-						})
-					)
-				);
-				displayMessage = `Queued playlist [**${results.playlistInfo.name}**](${query}), it has a total of **${tracks.length}** tracks.`;
-				break;
-			case 'TRACK_LOADED':
-			case 'SEARCH_RESULT':
-				const [track] = results.tracks;
-				tracks = [
-					new Song(track, Date.now(), {
-						avatar,
-						defaultAvatarURL,
-						id,
-						name: displayName
-					})
-				];
-				displayMessage = `Queued [**${track.info.title}**](${track.info.uri})`;
-				break;
-		}
-
+	} catch (error) {
+		displayMessage = ":x: Couldn't find what you were looking for :(";
 		return [displayMessage, tracks];
 	}
 }

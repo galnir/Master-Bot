@@ -10,7 +10,6 @@ import { initTRPC, TRPCError } from '@trpc/server';
 import superjson from 'superjson';
 import { ZodError } from 'zod';
 
-import { auth } from '@master-bot/auth';
 import type { Session } from '@master-bot/auth';
 import { prisma } from '@master-bot/db';
 
@@ -52,10 +51,7 @@ export const createTRPCContext = async (opts: {
 	req?: Request;
 	auth?: Session;
 }) => {
-	const session = opts.auth ?? (await auth());
-	// const source = opts.req?.headers.get('x-trpc-source') ?? 'unknown';
-
-	// console.log('>>> tRPC Request from', source, 'by', session?.user);
+	const session = opts.auth ?? null;
 
 	return createInnerTRPCContext({
 		session

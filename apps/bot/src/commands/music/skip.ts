@@ -27,8 +27,8 @@ export class SkipCommand extends Command {
 		interaction: Command.ChatInputCommandInteraction
 	) {
 		const { client } = container;
-		const { music } = client;
-		const queue = music.queues.get(interaction.guildId!);
+		// music is used via client.queues below
+		const queue = client.queues.get(interaction.guildId!);
 
 		const track = await queue.getCurrentTrack();
 		await queue.next({ skipped: true });

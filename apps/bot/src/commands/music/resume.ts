@@ -28,7 +28,7 @@ export class ResumeCommand extends Command {
 	) {
 		const { client } = container;
 
-		const queue = client.music.queues.get(interaction.guildId!);
+		const queue = client.queues.get(interaction.guildId!);
 
 		await queue.resume(interaction);
 	}

@@ -1,22 +1,40 @@
-import { SapphireClient } from '@sapphire/framework';
+import { container, SapphireClient } from '@sapphire/framework';
 import '@sapphire/plugin-hmr/register';
-import { QueueClient } from '../music/classes/QueueClient';
-import Redis from 'ioredis';
 import {
-	GatewayDispatchEvents,
 	IntentsBitField,
 	NewsChannel,
 	TextChannel,
 	ThreadChannel
 } from 'discord.js';
-import { deletePlayerEmbed } from '../music/buttonsCollector';
 import type { ClientTwitchExtension } from './../../lib/twitch/twitchAPI-types';
 import { TwitchAPI } from '../twitch/twitchAPI';
-import Logger from '../logger';
+// @ts-ignore - lavalink-client is ESM, project is CJS
+import { LavalinkManager } from 'lavalink-client';
+import { Queue } from '../music/classes/Queue';
+import { searchSongWithSource } from '../music/searchSong';
+
+class QueueManager {
+	private queues = new Map<string, Queue>();
+
+	get(guildId: string): Queue {
+		let queue = this.queues.get(guildId);
+		if (!queue) {
+			queue = new Queue(guildId);
+			this.queues.set(guildId, queue);
+		}
+		return queue;
+	}
+
+	// Expose redis for embed storage compatibility
+	get redis() {
+		return (container.client.music as any).queueStore?.redis ?? null;
+	}
+}
 
 export class ExtendedClient extends SapphireClient {
-	readonly music: QueueClient;
-	leaveTimers: { [key: string]: NodeJS.Timeout };
+	readonly music: LavalinkManager;
+	readonly queues: QueueManager;
+	leaveTimers: { [key: string]: NodeJS.Timeout } = {};
 	twitch: ClientTwitchExtension = {
 		api: new TwitchAPI(
 			process.env.TWITCH_CLIENT_ID,
@@ -40,96 +58,129 @@ export class ExtendedClient extends SapphireClient {
 				IntentsBitField.Flags.GuildMessageReactions,
 				IntentsBitField.Flags.GuildVoiceStates
 			],
-			logger: { level: 100 },
+			logger: { level: 40 },
 			loadMessageCommandListeners: true,
 			hmr: {
 				enabled: process.env.NODE_ENV === 'development'
 			}
 		});
 
-		this.music = new QueueClient({
-			sendGatewayPayload: (id, payload) =>
-				this.guilds.cache.get(id)?.shard?.send(payload),
-			options: {
-				redis: new Redis({
-					host: process.env.REDIS_HOST || 'localhost',
-					port: Number.parseInt(process.env.REDIS_PORT!) || 6379,
-					password: process.env.REDIS_PASSWORD || '',
-					db: Number.parseInt(process.env.REDIS_DB!) || 0
-				})
+		this.music = new LavalinkManager({
+			nodes: [
+				{
+					authorization: process.env.LAVA_PASS || 'youshallnotpass',
+					host: process.env.LAVA_HOST || 'localhost',
+					port: process.env.LAVA_PORT ? +process.env.LAVA_PORT : 1339,
+					id: 'Main',
+					secure: process.env.LAVA_SECURE === 'true'
+				}
+			],
+			sendToShard: (guildId, payload) =>
+				this.guilds.cache.get(guildId)?.shard?.send(payload),
+			autoSkip: true,
+			client: {
+				id: this.user?.id || '',
+				username: this.user?.username || 'Master-Bot'
 			},
-			connection: {
-				host: process.env.LAVA_HOST || '',
-				password: process.env.LAVA_PASS || '',
-				port: process.env.LAVA_PORT ? +process.env.LAVA_PORT : 1339,
-				secure: process.env.LAVA_SECURE === 'true' ? true : false
+			playerOptions: {
+				applyVolumeAsFilter: false,
+				defaultSearchPlatform: 'ytmsearch',
+				volumeDecrementer: 0.75,
+				onDisconnect: {
+					autoReconnect: true,
+					destroyPlayer: false
+				},
+				onEmptyQueue: {
+					destroyAfterMs: 30000
+				},
+				useUnresolvedData: true
+			},
+			queueOptions: {
+				maxPreviousTracks: 10
+			},
+			linksAllowed: true
+		});
+
+		this.queues = new QueueManager();
+
+		// Forward all raw Discord events to the Lavalink client
+		this.on('raw', (d: any) => {
+			this.music.sendRawData(d);
+		});
+
+		// Track error handler: fallback to SoundCloud when YouTube fails
+		this.music.on('trackError', async (player: any, track: any, payload: any) => {
+			const queue = this.queues.get(player.guildId);
+			const currentSong = await queue.getCurrentTrack();
+			if (!currentSong) return;
+
+			// Only fallback for YouTube sources
+			const ytSources = ['youtube', 'ytmsearch', 'ytsearch'];
+			if (!ytSources.includes(currentSong.sourceName)) return;
+
+			const query = currentSong.searchQuery || `${currentSong.title} ${currentSong.author}`;
+			const channel = await queue.getTextChannel();
+			if (!channel) return;
+
+			try {
+				const botUser = this.user;
+				if (!botUser) return;
+
+				const fakeUser = {
+					avatar: null,
+					defaultAvatarURL: botUser.displayAvatarURL(),
+					id: botUser.id,
+					displayName: 'Master-Bot'
+				} as any;
+
+				const [, tracks] = await searchSongWithSource(query, fakeUser, 'scsearch');
+
+				if (tracks.length > 0) {
+					const fallbackSong = tracks[0];
+					player.queue.current = {
+						encoded: fallbackSong.track,
+						info: {
+							identifier: fallbackSong.identifier,
+							title: fallbackSong.title,
+							author: fallbackSong.author,
+							duration: fallbackSong.length,
+							isStream: fallbackSong.isStream,
+							isSeekable: fallbackSong.isSeekable,
+							uri: fallbackSong.uri,
+							sourceName: fallbackSong.sourceName,
+							position: 0,
+							artworkUrl: null,
+							isrc: null,
+							extraInfo: {}
+						}
+					} as any;
+
+					(player.queue.current as any).requester = currentSong.requester;
+
+					try {
+						await player.play();
+					} catch {
+						channel.send(`:x: Both YouTube and SoundCloud failed for **${currentSong.title}**. Skipping...`);
+						await queue.next({ skipped: true });
+					}
+				} else {
+					channel.send(`:x: YouTube failed and no SoundCloud result for **${currentSong.title}**. Skipping...`);
+					await queue.next({ skipped: true });
+				}
+			} catch (err) {
+				console.error('Track exception fallback error:', err);
+				await queue.next({ skipped: true });
 			}
 		});
-
-		this.ws.on(GatewayDispatchEvents.VoiceServerUpdate, async data => {
-			await this.music.handleVoiceUpdate(data);
-		});
-
-		this.ws.on(GatewayDispatchEvents.VoiceStateUpdate, async data => {
-			// handle if a mod right-clicks disconnect on the bot
-			if (!data.channel_id && data.user_id == this.application?.id) {
-				const queue = this.music.queues.get(data.guild_id);
-				await deletePlayerEmbed(queue);
-				await queue.clear();
-				queue.destroyPlayer();
-			}
-			await this.music.handleVoiceUpdate(data);
-		});
-
-		if (process.env.TWITCH_CLIENT_ID && process.env.TWITCH_CLIENT_SECRET) {
-			this.twitch.api?.getAccessToken('user:read:email').then(response => {
-				this.twitch.auth = {
-					access_token: response.access_token,
-					refresh_token: response.refresh_token,
-					expires_in: response.expires_in,
-					token_type: response.token_type,
-					scope: response.scope
-				};
-			});
-
-			setInterval(() => {
-				this.twitch.api
-					?.getAccessToken('user:read:email')
-					.then(response => {
-						this.twitch.auth = {
-							access_token: response.access_token,
-							refresh_token: response.refresh_token,
-							expires_in: response.expires_in,
-							token_type: response.token_type,
-							scope: response.scope
-						};
-					})
-					.catch(error => {
-						Logger.error(error);
-					});
-			}, 4.32e7); // refresh every 12 hours
-		} else {
-			Logger.info('Twitch-Features are Disabled');
-		}
-
-		this.leaveTimers = {};
 	}
 }
 export type MessageChannel = TextChannel | ThreadChannel | NewsChannel | null;
 
 declare module '@sapphire/framework' {
 	interface SapphireClient {
-		readonly music: QueueClient;
+		readonly music: LavalinkManager;
+		readonly queues: QueueManager;
 		leaveTimers: { [key: string]: NodeJS.Timeout };
 		twitch: ClientTwitchExtension;
-	}
-}
-
-declare module 'lavaclient' {
-	interface Player {
-		nightcore: boolean;
-		vaporwave: boolean;
-		karaoke: boolean;
-		bassboost: boolean;
 	}
 }

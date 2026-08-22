@@ -1,6 +1,5 @@
 import { ApplyOptions } from '@sapphire/decorators';
 import { Command } from '@sapphire/framework';
-import { env } from '../../env';
 
 @ApplyOptions<Command.Options>({
 	name: 'slap',
@@ -18,11 +17,11 @@ export class SlapCommand extends Command {
 		interaction: Command.ChatInputCommandInteraction
 	) {
 		try {
-			const response = await fetch(
-				`https://tenor.googleapis.com/v2/search?key=${env.TENOR_API}&q=slap&limit=1&random=true`
-			);
+			const response = await fetch('https://nekos.best/api/v2/slap', {
+				headers: { 'User-Agent': 'MasterBot (https://github.com/galnir/Master-Bot)' }
+			});
 			const json = await response.json();
-			if (!json.results)
+			if (!json.results || json.results.length === 0)
 				return await interaction.reply({
 					content: 'Something went wrong! Please try again later.'
 				});

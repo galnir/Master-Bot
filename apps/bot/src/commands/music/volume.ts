@@ -36,7 +36,7 @@ export class VolumeCommand extends Command {
 		const { client } = container;
 		const query = interaction.options.getNumber('setting', true);
 
-		const queue = client.music.queues.get(interaction.guildId!);
+		const queue = client.queues.get(interaction.guildId!);
 
 		if (query > 200 || query < 0) {
 			return await interaction.reply(':x: Volume must be between 0 and 200!');

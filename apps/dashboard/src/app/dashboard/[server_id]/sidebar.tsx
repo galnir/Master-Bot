@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { MessageCircle, ChevronRightSquare } from 'lucide-react';
+import { MessageCircle, ChevronRightSquare, Music } from 'lucide-react';
 import Logo from '~/components/logo';
 
 const links = [
@@ -12,6 +12,11 @@ const links = [
 		href: 'welcome-message',
 		label: 'Welcome Message',
 		icon: MessageCircle
+	},
+	{
+		href: 'queue',
+		label: 'Queue',
+		icon: Music
 	}
 ];
 

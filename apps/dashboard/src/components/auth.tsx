@@ -1,21 +1,20 @@
+'use client';
+
 import type { ComponentProps } from 'react';
 import type { OAuthProviders } from '@master-bot/auth';
+import { signIn, signOut } from 'next-auth/react';
 
 export function SignIn({
 	provider,
 	...props
 }: { provider: OAuthProviders } & ComponentProps<'button'>) {
 	return (
-		<form action={`/api/auth/signin/${provider}`} method="post">
-			<button {...props} />
-		</form>
+		<button onClick={() => signIn(provider)} {...props} />
 	);
 }
 
 export function SignOut(props: ComponentProps<'button'>) {
 	return (
-		<form action="/api/auth/signout" method="post">
-			<button {...props} />
-		</form>
+		<button onClick={() => signOut()} {...props} />
 	);
 }

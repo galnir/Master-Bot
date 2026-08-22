@@ -54,7 +54,7 @@ export async function embedButtons(
 			content: message
 		})
 		.then(async (message: Message) => {
-			const queue = client.music.queues.get(message.guild!.id);
+			const queue = client.queues.get(message.guild!.id);
 			await queue.setEmbed(message.id);
 
 			if (queue.player) {

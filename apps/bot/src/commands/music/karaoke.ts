@@ -1,7 +1,6 @@
 import { ApplyOptions } from '@sapphire/decorators';
 import { Command, CommandOptions } from '@sapphire/framework';
 import { container } from '@sapphire/framework';
-import type { Node, Player } from 'lavaclient';
 
 @ApplyOptions<CommandOptions>({
 	name: 'karaoke',
@@ -29,22 +28,24 @@ export class KaraokeCommand extends Command {
 	) {
 		const { client } = container;
 
-		const player = client.music.players.get(
-			interaction.guild!.id
-		) as Player<Node>;
+		const player = client.music.players.get(interaction.guild!.id);
 
-		player.filters.karaoke = (player.karaoke = !player.karaoke)
-			? {
-					level: 1,
-					monoLevel: 1,
-					filterBand: 220,
-					filterWidth: 100
-			  }
-			: undefined;
+		if (!player) {
+			return await interaction.reply(':x: No player found!');
+		}
 
-		await player.setFilters();
+		const currentKaraoke = player.getData<boolean>('karaoke') ?? false;
+		const newKaraoke = !currentKaraoke;
+		player.setData('karaoke', newKaraoke);
+
+		if (newKaraoke) {
+			await player.filterManager.toggleKaraoke(1, 1, 220, 100);
+		} else {
+			await player.filterManager.toggleKaraoke();
+		}
+
 		return await interaction.reply(
-			`Karaoke ${player.karaoke ? 'enabled' : 'disabled'}`
+			`Karaoke ${newKaraoke ? 'enabled' : 'disabled'}`
 		);
 	}
 }

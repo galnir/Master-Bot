@@ -12,23 +12,26 @@ import { manageStageChannel } from '../../lib/music/channelHandler';
 export class MusicSongPlayMessageListener extends Listener {
 	public override async run(channel: TextChannel, track: Song): Promise<void> {
 		const { client } = container;
-		const queue = client.music.queues.get(channel.guild.id);
+		const queue = client.queues.get(channel.guild.id);
 		const tracks = await queue.tracks();
+		const player = queue.player;
 		const NowPlaying = new NowPlayingEmbed(
 			track,
-			queue.player.accuratePosition,
+			player?.lastPosition ?? 0,
 			track.length ?? 0,
-			queue.player.volume,
+			player?.volume ?? 100,
 			tracks,
 			tracks.at(-1),
 			queue.paused
 		);
 		try {
-			await manageStageChannel(
-				channel.guild.members.me?.voice.channel!,
-				channel.guild.members.me!,
-				queue
-			);
+			if (channel.guild.members.me?.voice.channel) {
+				await manageStageChannel(
+					channel.guild.members.me.voice.channel,
+					channel.guild.members.me,
+					queue
+				);
+			}
 			await embedButtons(await NowPlaying.NowPlayingEmbed(), queue, track);
 		} catch (error) {
 			console.log(error);

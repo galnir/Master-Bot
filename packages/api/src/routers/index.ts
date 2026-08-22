@@ -4,6 +4,7 @@ import { commandRouter } from './command';
 import { guildRouter } from './guild';
 import { hubRouter } from './hub';
 import { playlistRouter } from './playlist';
+import { queueRouter } from './queue';
 import { reminderRouter } from './reminder';
 import { songRouter } from './song';
 import { twitchRouter } from './twitch';
@@ -21,6 +22,7 @@ export const appRouter = createTRPCRouter({
 	user: userRouter,
 	guild: guildRouter,
 	playlist: playlistRouter,
+	queue: queueRouter,
 	song: songRouter,
 	twitch: twitchRouter,
 	channel: channelRouter,

@@ -22,13 +22,12 @@ export async function manageStageChannel(
 					})
 			);
 	const tracks = await instance.tracks();
+	const player = instance.player;
+	const trackTitle = player?.queue.current?.info?.title ?? tracks.at(0)?.title ?? '';
 	const title =
-		instance.player.trackData?.title.length! > 114
-			? `🎶 ${
-					instance.player.trackData?.title.slice(0, 114) ??
-					tracks.at(0)?.title.slice(0, 114)
-			  }...`
-			: `🎶 ${instance.player.trackData?.title ?? tracks.at(0)?.title ?? ''}`;
+		trackTitle.length > 114
+			? `🎶 ${trackTitle.slice(0, 114)}...`
+			: `🎶 ${trackTitle}`;
 
 	if (!voiceChannel.stageInstance) {
 		await voiceChannel

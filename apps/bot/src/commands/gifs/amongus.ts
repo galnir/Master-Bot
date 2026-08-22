@@ -4,7 +4,7 @@ import { env } from '../../env';
 
 @ApplyOptions<Command.Options>({
 	name: 'amongus',
-	description: 'Replies with a random Among Us gif!',
+	description: 'Replies with a random among us gif!',
 	preconditions: ['isCommandDisabled']
 })
 export class AmongUsCommand extends Command {
@@ -18,16 +18,24 @@ export class AmongUsCommand extends Command {
 		interaction: Command.ChatInputCommandInteraction
 	) {
 		try {
+			if (!env.GIPHY_API)
+				return await interaction.reply({
+					content: 'GIF feature is not configured. Please contact an admin.'
+				});
+
 			const response = await fetch(
-				`https://tenor.googleapis.com/v2/search?key=${env.TENOR_API}&q=amongus&limit=1&random=true`
+				`https://api.giphy.com/v1/gifs/random?api_key=${env.GIPHY_API}&tag=among+us&rating=g`
 			);
 			const json = await response.json();
-			if (!json.results)
+
+			if (!json.data || !json.data.images)
 				return await interaction.reply({
 					content: 'Something went wrong! Please try again later.'
 				});
 
-			return await interaction.reply({ content: json.results[0].url });
+			return await interaction.reply({
+				content: json.data.images.original.url
+			});
 		} catch (e) {
 			return await interaction.reply({
 				content: 'Something went wrong! Please try again later.'

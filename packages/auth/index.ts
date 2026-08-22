@@ -25,8 +25,10 @@ declare module 'next-auth' {
 const scope = ['identify', 'guilds', 'email'].join(' ');
 
 export const {
-	handlers: { GET, POST },
-	auth
+	handlers,
+	auth,
+	signIn,
+	signOut
 } = NextAuth({
 	adapter: {
 		...PrismaAdapter(prisma),

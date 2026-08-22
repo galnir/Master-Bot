@@ -15,11 +15,12 @@ const fetch = async function (...args: any) {
 const globalAny = global as any;
 globalAny.fetch = fetch;
 
+// @ts-ignore - inferred type references @prisma/client/runtime/library (TS2742 under declaration: true)
 export const trpcNode = createTRPCProxyClient<AppRouter>({
 	links: [
 		httpBatchLink({
-			url: 'http://localhost:3000/api/trpc'
+			url: 'http://localhost:3000/api/trpc',
+			transformer: superjson
 		})
-	],
-	transformer: superjson
+	]
 });

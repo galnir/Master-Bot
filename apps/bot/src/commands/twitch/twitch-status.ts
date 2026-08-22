@@ -62,7 +62,7 @@ export class TwitchStatusCommand extends Command {
 					'Makers & Crafting'
 				];
 				let gameOrTopic = ':video_game: Game';
-				if (notGames.includes(stream[0].game_name ?? stream[0].game_name))
+				if (notGames.includes(stream[0].game_name ?? 'Unknown'))
 					gameOrTopic = ':film_frames: Topic';
 				baseEmbed
 					.setThumbnail(game.box_art_url.replace('-{width}x{height}', ''))

@@ -25,7 +25,7 @@
 		"@master-bot/eslint-config": "^0.2.0",
 		"dotenv": "^16.3.1",
 		"eslint": "^8.54.0",
-		"typescript": "^5.3.2"
+		"typescript": "^5.9.3"
 	},
 	"eslintConfig": {
 		"root": true,

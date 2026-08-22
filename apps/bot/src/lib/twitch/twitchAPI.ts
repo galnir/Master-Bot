@@ -57,29 +57,21 @@ export class TwitchAPI {
 		);
 	}
 
-	getAccessToken = (scopes: string): Promise<TwitchToken> => {
-		return new Promise(async (resolve, reject) => {
-			if (!this.client_id || !this.client_secret || !this._auth || !this._helix)
-				return;
+	async getAccessToken(): Promise<TwitchToken> {
+		if (!this.client_id || !this.client_secret || !this._auth || !this._helix)
+			throw new Error('Twitch API not configured');
 
-			try {
-				const query = new URLSearchParams({
-					client_id: this.client_id,
-					client_secret: this.client_secret,
-					scope: scopes,
-					grant_type: 'client_credentials'
-				});
-
-				const response: TwitchToken = await this._auth.post(`/token?${query}`);
-
-				resolve(response);
-			} catch (error) {
-				reject(error);
-			}
+		const query = new URLSearchParams({
+			client_id: this.client_id,
+			client_secret: this.client_secret,
+			grant_type: 'client_credentials'
 		});
-	};
 
-	getUsers = async ({
+		const response: TwitchToken = await this._auth.post(`/token?${query}`);
+		return response;
+	}
+
+	async getUsers({
 		ids = [],
 		logins = [],
 		token
@@ -87,58 +79,49 @@ export class TwitchAPI {
 		ids?: string[];
 		logins?: string[];
 		token: string;
-	}): Promise<TwitchUser[]> => {
-		return new Promise(async (resolve, reject) => {
-			let result: TwitchUser[] = [];
-			if (!this.client_id || !this.client_secret || !this._auth || !this._helix)
-				return;
-			try {
-				if (!ids.length && !logins.length)
-					throw new Error(`Empty array in the "ids" or "logins" property`);
+	}): Promise<TwitchUser[]> {
+		if (!this.client_id || !this.client_secret || !this._auth || !this._helix)
+			throw new Error('Twitch API not configured');
 
-				const numTotal: number = ids.length ?? 0 + logins.length ?? 0;
-				let offset: number = 0;
+		if (!ids.length && !logins.length)
+			throw new Error(`Empty array in the "ids" or "logins" property`);
 
-				for (let i = 0; i < numTotal; i += chunk_size) {
-					const chunkIds = ids.slice(i, i + chunk_size);
+		const result: TwitchUser[] = [];
+		const numTotal: number = (ids.length || 0) + (logins.length || 0);
 
-					if (i == 0) offset = chunkIds.length;
+		for (let i = 0; i < numTotal; i += chunk_size) {
+			const chunkIds = ids.slice(i, i + chunk_size);
+			const chunkLogins = logins.slice(
+				Math.max(0, i - ids.length),
+				Math.max(0, i - ids.length) + chunk_size
+			);
 
-					const chunkLogins = logins.slice(
-						i - i == 0 ? 0 : offset,
-						i + (chunk_size - chunkIds.length - i == 0 ? 0 : offset)
-					);
+			if (chunkIds.length + chunkLogins.length > chunk_size)
+				throw new Error('Query Exceeded the chunk size of 100');
 
-					if (chunkIds.length + chunkLogins.length > chunk_size)
-						throw new Error('Query Exceeded the chunk size of 100');
+			const query = new URLSearchParams();
 
-					const query = new URLSearchParams();
+			chunkIds.forEach((user_id: string) => query.append('id', user_id));
+			chunkLogins.forEach((user_login: string) =>
+				query.append('login', user_login)
+			);
 
-					chunkIds.forEach((user_id: string) => query.append('id', user_id));
-					chunkLogins.forEach((user_login: string) =>
-						query.append('login', user_login)
-					);
-
-					const response: TwitchUsersResponse = await this._helix.get(
-						`/users?${query}`,
-						{
-							headers: {
-								Authorization: `Bearer ${token}`
-							}
-						}
-					);
-
-					result = [...result, ...response.data];
+			const response: TwitchUsersResponse = await this._helix.get(
+				`/users?${query}`,
+				{
+					headers: {
+						Authorization: `Bearer ${token}`
+					}
 				}
+			);
 
-				resolve(result);
-			} catch (error) {
-				reject(error);
-			}
-		});
-	};
+			result.push(...response.data);
+		}
 
-	getUser = async ({
+		return result;
+	}
+
+	async getUser({
 		login,
 		id,
 		token
@@ -146,135 +129,100 @@ export class TwitchAPI {
 		token: string;
 		id?: string;
 		login?: string;
-	}): Promise<TwitchUser> => {
-		return new Promise(async (resolve, reject) => {
-			if (!this.client_id || !this.client_secret || !this._auth || !this._helix)
-				return;
-			try {
-				if (!id && !login)
-					throw new Error(`Empty string in the "id" or "login" property`);
+	}): Promise<TwitchUser> {
+		if (!this.client_id || !this.client_secret || !this._auth || !this._helix)
+			throw new Error('Twitch API not configured');
 
-				const response: TwitchUsersResponse = await this._helix.get(
-					`/users?${login ? 'login=' + login : 'id=' + id}`,
-					{
-						headers: {
-							Authorization: `Bearer ${token}`
-						}
-					}
-				);
-				resolve(response.data[0]);
-			} catch (error) {
-				reject(error);
+		if (!id && !login)
+			throw new Error(`Empty string in the "id" or "login" property`);
+
+		const response: TwitchUsersResponse = await this._helix.get(
+			`/users?${login ? 'login=' + login : 'id=' + id}`,
+			{
+				headers: {
+					Authorization: `Bearer ${token}`
+				}
 			}
-		});
-	};
+		);
+		return response.data[0];
+	}
 
-	getGame = async ({
+	async getGame({
 		id,
 		token
 	}: {
 		id: string;
 		token: string;
-	}): Promise<TwitchGame> => {
-		return new Promise(async (resolve, reject) => {
-			try {
-				const query = new URLSearchParams({ id });
-				if (
-					!this.client_id ||
-					!this.client_secret ||
-					!this._auth ||
-					!this._helix
-				)
-					return;
+	}): Promise<TwitchGame> {
+		if (!this.client_id || !this.client_secret || !this._auth || !this._helix)
+			throw new Error('Twitch API not configured');
 
-				const response: TwitchGamesResponse = await this._helix.get(
-					`/games?${query}`,
-					{
-						headers: {
-							Authorization: `Bearer ${token}`
-						}
-					}
-				);
-
-				resolve(response.data[0]);
-			} catch (error) {
-				reject(error);
+		const query = new URLSearchParams({ id });
+		const response: TwitchGamesResponse = await this._helix.get(
+			`/games?${query}`,
+			{
+				headers: {
+					Authorization: `Bearer ${token}`
+				}
 			}
-		});
-	};
+		);
+		return response.data[0];
+	}
 
-	getGames = async ({
+	async getGames({
 		ids,
 		token
 	}: {
 		ids: string[];
 		token: string;
-	}): Promise<TwitchGame[]> => {
-		return new Promise(async (resolve, reject) => {
-			if (!this.client_id || !this.client_secret || !this._auth || !this._helix)
-				return;
+	}): Promise<TwitchGame[]> {
+		if (!this.client_id || !this.client_secret || !this._auth || !this._helix)
+			throw new Error('Twitch API not configured');
 
-			let result: TwitchGame[] = [];
-			try {
-				const numTotal: number = ids.length;
+		const result: TwitchGame[] = [];
 
-				for (let i = 0; i < numTotal; i += chunk_size) {
-					const chunkIds = ids.slice(i, i + chunk_size);
-					const query = new URLSearchParams();
+		for (let i = 0; i < ids.length; i += chunk_size) {
+			const chunkIds = ids.slice(i, i + chunk_size);
+			const query = new URLSearchParams();
 
-					chunkIds.forEach((id: string) => query.append('id', id));
+			chunkIds.forEach((id: string) => query.append('id', id));
 
-					const response: TwitchGamesResponse = await this._helix.get(
-						`/games?${query}`,
-						{
-							headers: {
-								Authorization: `Bearer ${token}`
-							}
-						}
-					);
-
-					result = [...result, ...response.data];
+			const response: TwitchGamesResponse = await this._helix.get(
+				`/games?${query}`,
+				{
+					headers: {
+						Authorization: `Bearer ${token}`
+					}
 				}
-				resolve(result);
-			} catch (error) {
-				reject(error);
-			}
-		});
-	};
-	getStream = async ({
+			);
+
+			result.push(...response.data);
+		}
+		return result;
+	}
+
+	async getStream({
 		login,
 		token
 	}: {
 		login: string;
 		token: string;
-	}): Promise<TwitchStream> => {
-		return new Promise(async (resolve, reject) => {
-			try {
-				if (
-					!this.client_id ||
-					!this.client_secret ||
-					!this._auth ||
-					!this._helix
-				)
-					return;
+	}): Promise<TwitchStream> {
+		if (!this.client_id || !this.client_secret || !this._auth || !this._helix)
+			throw new Error('Twitch API not configured');
 
-				const response: TwitchStreamsResponse = await this._helix.get(
-					`/streams?user_login=${login}`,
-					{
-						headers: {
-							Authorization: `Bearer ${token}`
-						}
-					}
-				);
-
-				resolve(response.data[0]);
-			} catch (error) {
-				reject(error);
+		const response: TwitchStreamsResponse = await this._helix.get(
+			`/streams?user_login=${login}`,
+			{
+				headers: {
+					Authorization: `Bearer ${token}`
+				}
 			}
-		});
-	};
+		);
+		return response.data[0];
+	}
 
-	getStreamingUsers = async ({
+	async getStreamingUsers({
 		user_ids = [],
 		user_logins = [],
 		token
@@ -282,59 +230,48 @@ export class TwitchAPI {
 		user_ids?: string[];
 		user_logins?: string[];
 		token: string;
-	}): Promise<TwitchStream[]> => {
-		return new Promise(async (resolve, reject) => {
-			if (!this.client_id || !this.client_secret || !this._auth || !this._helix)
-				return;
+	}): Promise<TwitchStream[]> {
+		if (!this.client_id || !this.client_secret || !this._auth || !this._helix)
+			throw new Error('Twitch API not configured');
 
-			let result: TwitchStream[] = [];
-			try {
-				if (!user_ids.length && !user_logins.length)
-					throw new Error(
-						`Empty array in the "user_ids" or "user_logins" property`
-					);
+		if (!user_ids.length && !user_logins.length)
+			throw new Error(
+				`Empty array in the "user_ids" or "user_logins" property`
+			);
 
-				const numTotal: number = user_ids.length ?? 0 + user_logins.length ?? 0;
-				let offset: number = 0;
+		const result: TwitchStream[] = [];
+		const numTotal: number = (user_ids.length || 0) + (user_logins.length || 0);
 
-				for (let i = 0; i < numTotal; i += chunk_size) {
-					const chunkIds = user_ids.slice(i, i + chunk_size);
+		for (let i = 0; i < numTotal; i += chunk_size) {
+			const chunkIds = user_ids.slice(i, i + chunk_size);
+			const chunkLogins = user_logins.slice(
+				Math.max(0, i - user_ids.length),
+				Math.max(0, i - user_ids.length) + chunk_size
+			);
 
-					if (i == 0) offset = chunkIds.length;
+			if (chunkIds.length + chunkLogins.length > chunk_size)
+				throw new Error('Query Exceeded the chunk size of 100');
 
-					const chunkLogins = user_logins.slice(
-						i - i == 0 ? 0 : offset,
-						i + (chunk_size - chunkIds.length - i == 0 ? 0 : offset)
-					);
+			const query = new URLSearchParams();
 
-					if (chunkIds.length + chunkLogins.length > chunk_size)
-						throw new Error('Query Exceeded the chunk size of 100');
+			chunkIds.forEach((user_id: string) =>
+				query.append('user_id', user_id)
+			);
+			chunkLogins.forEach((user_login: string) =>
+				query.append('user_login', user_login)
+			);
 
-					const query = new URLSearchParams();
-
-					chunkIds.forEach((user_id: string) =>
-						query.append('user_id', user_id)
-					);
-
-					chunkLogins.forEach((user_login: string) =>
-						query.append('user_login', user_login)
-					);
-
-					const response: TwitchStreamsResponse = await this._helix.get(
-						`/streams?${query}`,
-						{
-							headers: {
-								Authorization: `Bearer ${token}`
-							}
-						}
-					);
-
-					result = [...result, ...response.data];
+			const response: TwitchStreamsResponse = await this._helix.get(
+				`/streams?${query}`,
+				{
+					headers: {
+						Authorization: `Bearer ${token}`
+					}
 				}
-				resolve(result);
-			} catch (error) {
-				reject(error);
-			}
-		});
-	};
+			);
+
+			result.push(...response.data);
+		}
+		return result;
+	}
 }

@@ -50,7 +50,7 @@ export class MoveCommand extends Command {
 		);
 		const newPosition = interaction.options.getInteger('new-position', true);
 
-		const queue = client.music.queues.get(interaction.guildId!);
+		const queue = client.queues.get(interaction.guildId!);
 		const length = await queue.count();
 		if (
 			currentPosition < 1 ||

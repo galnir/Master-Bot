@@ -121,13 +121,30 @@ model TwitchNotify {
 }
 
 model Reminder {
-    id          Int      @id @default(autoincrement())
-    createdAt   DateTime @default(now())
-    repeat      String?
-    event       String
-    description String?
-    dateTime    String
-    userId      String
-    user        User?    @relation(fields: [userId], references: [discordId])
-    timeOffset  Int
+	id          Int      @id @default(autoincrement())
+	createdAt   DateTime @default(now())
+	repeat      String?
+	event       String
+	description String?
+	dateTime    String
+	userId      String
+	user        User?    @relation(fields: [userId], references: [discordId])
+	timeOffset  Int
+}
+
+model GuildQueue {
+	id        String   @id @default(cuid())
+	guildId   String   @unique
+	current   Json?
+	tracks    String   @default("[]")
+	updatedAt DateTime @updatedAt
+}
+
+model QueueCommand {
+	id        String   @id @default(cuid())
+	guildId   String
+	action    String
+	data      String?
+	processed Boolean  @default(false)
+	createdAt DateTime @default(now())
 }

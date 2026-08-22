@@ -1,10 +1,18 @@
-import { decode } from '@lavalink/encoding';
-import type { Track, TrackInfo } from '@lavaclient/types/v3';
+// @ts-ignore - lavalink-client is ESM, project is CJS
+import type { Track } from 'lavalink-client';
 import * as MetadataFilter from 'metadata-filter';
 
-export class Song implements TrackInfo {
+export interface RequesterInfo {
+	avatar?: string | null;
+	defaultAvatarURL?: string;
+	id?: string;
+	name?: string;
+}
+
+export class Song {
 	readonly track: string;
 	requester?: RequesterInfo;
+	searchQuery?: string;
 	length: number;
 	identifier: string;
 	author: string;
@@ -20,10 +28,12 @@ export class Song implements TrackInfo {
 	constructor(
 		track: string | Track,
 		added?: number,
-		requester?: RequesterInfo
+		requester?: RequesterInfo,
+		searchQuery?: string
 	) {
-		this.track = typeof track === 'string' ? track : track.track;
+		this.track = typeof track === 'string' ? track : (track.encoded ?? '');
 		this.requester = requester;
+		this.searchQuery = searchQuery;
 		this.added = added ?? Date.now();
 		const filterSet = {
 			song: [
@@ -37,61 +47,54 @@ export class Song implements TrackInfo {
 		};
 		const filter = MetadataFilter.createFilter(filterSet);
 
-		// TODO: make this less shitty
 		if (typeof track !== 'string') {
-			this.length = track.info.length;
-			this.identifier = track.info.identifier;
-			this.author = track.info.author;
-			this.isStream = track.info.isStream;
-			this.position = track.info.position;
-			this.title = filter.filterField('song', track.info.title);
-			this.uri = track.info.uri;
-			this.isSeekable = track.info.isSeekable;
-			this.sourceName = track.info.sourceName;
+			const info = track.info;
+			this.length = info.duration ?? (info as any).length ?? 0;
+			this.identifier = info.identifier;
+			this.author = info.author;
+			this.isStream = info.isStream;
+			this.position = (info as any).position ?? 0;
+			this.title = filter.filterField('song', info.title);
+			this.uri = info.uri;
+			this.isSeekable = info.isSeekable;
+			this.sourceName = info.sourceName;
 		} else {
-			const decoded = decode(this.track);
-			this.length = Number(decoded.length);
-			this.identifier = decoded.identifier;
-			this.author = decoded.author;
-			this.isStream = decoded.isStream;
-			this.position = Number(decoded.position);
-			this.title = filter.filterField('song', decoded.title);
-			this.uri = decoded.uri!;
-			this.isSeekable = !decoded.isStream;
-			this.sourceName = decoded.source;
+			// Fallback for string tracks — minimal info
+			this.length = 0;
+			this.identifier = '';
+			this.author = '';
+			this.isStream = false;
+			this.position = 0;
+			this.title = 'Unknown Track';
+			this.uri = '';
+			this.isSeekable = false;
+			this.sourceName = 'unknown';
 		}
 		// Thumbnails
 		switch (this.sourceName) {
 			case 'soundcloud': {
 				this.thumbnail =
-					'https://a-v2.sndcdn.com/assets/images/sc-icons/fluid-b4e7a64b8b.png'; // SoundCloud Logo
+					'https://a-v2.sndcdn.com/assets/images/sc-icons/fluid-b4e7a64b8b.png';
 				break;
 			}
 			case 'vimeo': {
-				this.thumbnail = 'https://i.imgur.com/npxyTWi.png'; // Vimeo Logo
+				this.thumbnail = 'https://i.imgur.com/npxyTWi.png';
 				break;
 			}
 
 			case 'youtube': {
-				this.thumbnail = `https://img.youtube.com/vi/${this.identifier}/hqdefault.jpg`; // Track Thumbnail
+				this.thumbnail = `https://img.youtube.com/vi/${this.identifier}/hqdefault.jpg`;
 				break;
 			}
 			case 'twitch': {
-				this.thumbnail = 'https://i.imgur.com/nO3f4jq.png'; // large Twitch Logo
+				this.thumbnail = 'https://i.imgur.com/nO3f4jq.png';
 				break;
 			}
 
 			default: {
-				this.thumbnail = 'https://cdn.discordapp.com/embed/avatars/1.png'; // Discord Default Avatar
+				this.thumbnail = 'https://cdn.discordapp.com/embed/avatars/1.png';
 				break;
 			}
 		}
 	}
-}
-
-interface RequesterInfo {
-	avatar?: string | null;
-	defaultAvatarURL?: string;
-	id?: string;
-	name?: string;
 }

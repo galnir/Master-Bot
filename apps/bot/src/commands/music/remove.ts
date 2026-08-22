@@ -38,7 +38,7 @@ export class RemoveCommand extends Command {
 		const { client } = container;
 		const position = interaction.options.getInteger('position', true);
 
-		const queue = client.music.queues.get(interaction.guildId!);
+		const queue = client.queues.get(interaction.guildId!);
 		const length = await queue.count();
 		if (position < 1 || position > length) {
 			return interaction.reply(':x: Please enter a valid position number!');

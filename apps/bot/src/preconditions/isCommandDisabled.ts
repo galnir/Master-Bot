@@ -20,14 +20,18 @@ export class IsCommandDisabledPrecondition extends Precondition {
 		if (!interaction.guildId && interaction.user.id) {
 			return this.ok();
 		}
-		const data = await trpcNode.command.getDisabledCommands.query({
-			guildId: guildID
-		});
-
-		if (data.disabledCommands.includes(commandID)) {
-			return this.error({
-				message: 'This command is disabled'
+		try {
+			const data = await trpcNode.command.getDisabledCommands.query({
+				guildId: guildID
 			});
+
+			if (data.disabledCommands.includes(commandID)) {
+				return this.error({
+					message: 'This command is disabled'
+				});
+			}
+		} catch {
+			// Guild may not exist in DB yet — allow command
 		}
 
 		return this.ok();

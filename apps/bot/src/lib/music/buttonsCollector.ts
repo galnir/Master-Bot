@@ -9,14 +9,14 @@ import Logger from '../logger';
 export default async function buttonsCollector(message: Message, song: Song) {
 	const { client } = container;
 
-	const queue = client.music.queues.get(message.guildId!);
+	const queue = client.queues.get(message.guildId!);
 	const channel = await queue.getTextChannel();
 
 	const collector = message.createMessageComponentCollector();
 	if (!channel) return;
 
 	const maxLimit = Time.Minute * 30;
-	let timer;
+	let timer: NodeJS.Timeout;
 
 	collector.on('collect', async (i: MessageComponentInteraction) => {
 		if (!message.member?.voice.channel?.members.has(i.user.id)) {
@@ -40,14 +40,15 @@ export default async function buttonsCollector(message: Message, song: Song) {
 			}
 
 			const tracks = await queue.tracks();
+			const player = queue.player;
 			const NowPlaying = new NowPlayingEmbed(
 				song,
-				queue.player.accuratePosition,
-				queue.player.trackData?.length ?? 0,
-				queue.player.volume,
+				player?.lastPosition ?? 0,
+				song.length ?? (player?.queue?.current?.info as any)?.duration ?? 0,
+				player?.volume ?? 100,
 				tracks,
 				tracks.at(-1),
-				queue.player.paused
+				queue.paused
 			);
 			collector.empty();
 			await i.update({
@@ -70,14 +71,15 @@ export default async function buttonsCollector(message: Message, song: Song) {
 			const volume = currentVolume + 10 > 200 ? 200 : currentVolume + 10;
 			await queue.setVolume(volume);
 			const tracks = await queue.tracks();
+			const player = queue.player;
 			const NowPlaying = new NowPlayingEmbed(
 				song,
-				queue.player.accuratePosition,
-				queue.player.trackData?.length ?? 0,
-				queue.player.volume,
+				player?.lastPosition ?? 0,
+				song.length ?? (player?.queue?.current?.info as any)?.duration ?? 0,
+				player?.volume ?? 100,
 				tracks,
 				tracks.at(-1),
-				queue.player.paused
+				queue.paused
 			);
 			collector.empty();
 			await i.update({
@@ -90,14 +92,15 @@ export default async function buttonsCollector(message: Message, song: Song) {
 			const volume = currentVolume - 10 < 0 ? 0 : currentVolume - 10;
 			await queue.setVolume(volume);
 			const tracks = await queue.tracks();
+			const player = queue.player;
 			const NowPlaying = new NowPlayingEmbed(
 				song,
-				queue.player.accuratePosition,
-				queue.player.trackData?.length ?? 0,
-				queue.player.volume,
+				player?.lastPosition ?? 0,
+				song.length ?? (player?.queue?.current?.info as any)?.duration ?? 0,
+				player?.volume ?? 100,
 				tracks,
 				tracks.at(-1),
-				queue.player.paused
+				queue.paused
 			);
 			collector.empty();
 			await i.update({ embeds: [await NowPlaying.NowPlayingEmbed()] });

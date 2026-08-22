@@ -15,7 +15,12 @@ import { SignIn, SignOut } from '~/components/auth';
 import { ModeToggle } from '~/components/theme-toggle';
 
 export default async function HeaderButtons() {
-	const session = await auth();
+	let session = null;
+	try {
+		session = await auth();
+	} catch {
+		session = null;
+	}
 
 	return (
 		<div className="flex items-center justify-between gap-5">
@@ -27,7 +32,7 @@ export default async function HeaderButtons() {
 				<Button>Code on Github</Button>
 			</a>
 
-			{session ? (
+			{session?.user ? (
 				<DropdownMenu>
 					<DropdownMenuTrigger asChild>
 						<div className="flex items-center gap-3 hover:cursor-pointer">

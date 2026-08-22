@@ -1,6 +1,3 @@
-export { GET, POST } from '@master-bot/auth';
+import { handlers } from '@master-bot/auth';
 
-// @note If you wanna enable edge runtime, either
-// - https://auth-docs-git-feat-nextjs-auth-authjs.vercel.app/guides/upgrade-to-v5#edge-compatibility
-// - swap prisma for kysely / drizzle
-// export const runtime = "edge";
+export const { GET, POST } = handlers;

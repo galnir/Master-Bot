@@ -39,7 +39,7 @@ export class SeekCommand extends Command {
 		const seconds = interaction.options.getInteger('seconds', true);
 		const milliseconds = seconds * 1000;
 
-		const queue = client.music.queues.get(interaction.guildId!);
+		const queue = client.queues.get(interaction.guildId!);
 		const track = await queue.getCurrentTrack();
 		if (!track)
 			return await interaction.reply(':x: There is no track playing!'); // should never happen
@@ -51,6 +51,8 @@ export class SeekCommand extends Command {
 		}
 
 		const player = queue.player;
+		if (!player)
+			return await interaction.reply(':x: No player found!');
 		await player.seek(milliseconds);
 
 		return await interaction.reply(`Seeked to ${seconds} seconds`);

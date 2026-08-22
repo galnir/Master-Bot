@@ -1,34 +1,21 @@
-// Inspired from skyra's queue(when it had a music feature)
 import type {
 	CommandInteraction,
 	Guild,
-	GuildMember,
 	TextChannel,
 	VoiceChannel
 } from 'discord.js';
-import type { Song } from './Song';
-import type { Track } from '@lavaclient/types/v3';
-import type { DiscordResource, Player, Snowflake } from 'lavaclient';
+import { Song } from './Song';
 import { container } from '@sapphire/framework';
-import type { QueueStore } from './QueueStore';
-import { Time } from '@sapphire/time-utilities';
-import { isNullish } from '@sapphire/utilities';
 import { deletePlayerEmbed } from '../buttonsCollector';
 import { trpcNode } from '../../../trpc';
 import Logger from '../../logger';
+// @ts-ignore - lavalink-client is ESM, project is CJS
+import type { Player } from 'lavalink-client';
 
 export enum LoopType {
 	None,
 	Queue,
 	Song
-}
-
-const kExpireTime = Time.Day * 2;
-
-export interface QueueEvents {
-	trackStart: (song: Song) => void;
-	trackEnd: (song: Song) => void;
-	finish: () => void;
 }
 
 export interface Loop {
@@ -38,68 +25,31 @@ export interface Loop {
 }
 
 export interface AddOptions {
-	requester?: Snowflake | DiscordResource;
-	userInfo?: GuildMember;
-	added?: number;
 	next?: boolean;
 }
 
-export type Addable = string | Track | Song;
-
-interface NowPlaying {
-	song: Song;
-	position: number;
-}
-
-interface QueueKeys {
-	readonly next: string;
-	readonly position: string;
-	readonly current: string;
-	readonly skips: string;
-	readonly systemPause: string;
-	readonly replay: string;
-	readonly volume: string;
-	readonly text: string;
-	readonly embed: string;
-}
-
 export class Queue {
-	public readonly keys: QueueKeys;
-	private skipped: boolean;
+	private _player: Player | undefined;
 
-	public constructor(
-		public readonly store: QueueStore,
-		public readonly guildID: string
-	) {
-		this.keys = {
-			current: `music.${this.guildID}.current`,
-			next: `music.${this.guildID}.next`,
-			position: `music.${this.guildID}.position`,
-			skips: `music.${this.guildID}.skips`,
-			systemPause: `music.${this.guildID}.systemPause`,
-			replay: `music.${this.guildID}.replay`,
-			volume: `music.${this.guildID}.volume`,
-			text: `music.${this.guildID}.text`,
-			embed: `music.${this.guildID}.embed`
-		};
-
-		this.skipped = false;
-	}
+	public constructor(public readonly guildID: string) {}
 
 	public get client() {
 		return container.client;
 	}
 
-	public get player(): Player {
-		return this.store.client.players.get(this.guildID)!;
+	public get player(): Player | undefined {
+		if (!this._player) {
+			this._player = this.client.music.players.get(this.guildID);
+		}
+		return this._player;
 	}
 
 	public get playing(): boolean {
-		return this.player.playing;
+		return this.player?.playing ?? false;
 	}
 
 	public get paused(): boolean {
-		return this.player.paused;
+		return this.player?.paused ?? false;
 	}
 
 	public get guild(): Guild {
@@ -107,34 +57,35 @@ export class Queue {
 	}
 
 	public get voiceChannel(): VoiceChannel | null {
-		const id = this.voiceChannelID;
-		return id
-			? (this.guild.channels.cache.get(id) as VoiceChannel) ?? null
-			: null;
+		const player = this.player;
+		if (!player?.voiceChannelId) return null;
+		return (
+			(this.guild.channels.cache.get(player.voiceChannelId) as VoiceChannel) ??
+			null
+		);
 	}
 
 	public get voiceChannelID(): string | null {
-		if (!this.player) return null;
-		return this.player.channelId ?? null;
+		return this.player?.voiceChannelId ?? null;
 	}
 
-	public createPlayer(): Player {
-		let player = this.player;
-		if (!player) {
-			player = this.store.client.createPlayer(this.guildID);
-			player.on('trackEnd', async () => {
-				if (!this.skipped) {
-					await this.next();
-				}
-				this.skipped = false;
-			});
-		}
-		return player;
+	public createPlayer(voiceChannelId?: string, textChannelId?: string): Player {
+		if (this._player) return this._player;
+		const opts: any = { guildId: this.guildID };
+		if (voiceChannelId) opts.voiceChannelId = voiceChannelId;
+		if (textChannelId) opts.textChannelId = textChannelId;
+		this._player = this.client.music.createPlayer(opts);
+		return this._player;
+	}
+
+	public setPlayer(player: Player): void {
+		this._player = player;
 	}
 
 	public destroyPlayer(): void {
 		if (this.player) {
-			this.store.client.destroyPlayer(this.guildID);
+			this.player.destroy('queue_leave');
+			this._player = undefined;
 		}
 	}
 
@@ -144,11 +95,20 @@ export class Queue {
 		if (!np) return this.next();
 
 		try {
-			this.player.setVolume(await this.getVolume());
-			await this.player.play(np.song as Song);
+			const player = this.player;
+			if (!player) return false;
+			player.setVolume(await this.getVolume());
+			await player.play();
 		} catch (err) {
 			Logger.error(err);
-			await this.leave();
+			// trackException handler will handle fallback for YouTube
+			// Only leave if it's not a YouTube source (no fallback available)
+			const song = np.song as Song;
+			const ytSources = ['youtube', 'ytmsearch', 'ytsearch'];
+			if (!ytSources.includes(song.sourceName)) {
+				await this.leave();
+			}
+			// For YouTube sources, the trackException handler will fire
 		}
 
 		this.client.emit(
@@ -161,9 +121,9 @@ export class Queue {
 
 	// Returns whether or not there are songs that can be played
 	public async canStart(): Promise<boolean> {
-		return (
-			(await this.store.redis.exists(this.keys.current, this.keys.next)) > 0
-		);
+		const player = this.player;
+		if (!player) return false;
+		return player.queue.tracks.length > 0 || player.queue.current !== null;
 	}
 
 	// add tracks to queue
@@ -171,130 +131,153 @@ export class Queue {
 		songs: Song | Array<Song>,
 		options: AddOptions = {}
 	): Promise<number> {
-		songs = Array.isArray(songs) ? songs : [songs];
-		if (!songs.length) return 0;
+		const songsArray = Array.isArray(songs) ? songs : [songs];
+		if (!songsArray.length) return 0;
 
-		await this.store.redis.lpush(
-			this.keys.next,
-			...songs.map(song => this.stringifySong(song))
-		);
-		await this.refresh();
-		return songs.length;
+		const player = this.player;
+		if (!player) return 0;
+
+		// Convert Song to lavalink-client Track format
+		const tracks = songsArray.map(song => ({
+			encoded: song.track,
+			info: {
+				identifier: song.identifier,
+				title: song.title,
+				author: song.author,
+				length: song.length,
+				isStream: song.isStream,
+				isSeekable: song.isSeekable,
+				uri: song.uri,
+				sourceName: song.sourceName,
+				position: song.position
+			},
+			pluginInfo: {},
+			requester: song.requester
+		}));
+
+		if (options.next) {
+			player.queue.add(tracks as any, 0);
+		} else {
+			player.queue.add(tracks as any);
+		}
+
+		this.syncQueueToDB();
+		return songsArray.length;
 	}
 
 	public async pause(interaction?: CommandInteraction) {
-		await this.player.pause(true);
-		await this.setSystemPaused(false);
+		const player = this.player;
+		if (!player) return;
+		await player.pause();
 		if (interaction) {
 			this.client.emit('musicSongPause', interaction);
 		}
 	}
 
 	public async resume(interaction?: CommandInteraction) {
-		await this.player.pause(false);
-		await this.setSystemPaused(false);
+		const player = this.player;
+		if (!player) return;
+		await player.resume();
 		if (interaction) {
 			this.client.emit('musicSongResume', interaction);
 		}
 	}
 
-	public async getSystemPaused(): Promise<boolean> {
-		return await this.store.redis
-			.get(this.keys.systemPause)
-			.then(d => d === '1');
-	}
-
-	public async setSystemPaused(value: boolean): Promise<boolean> {
-		await this.store.redis.set(this.keys.systemPause, value ? '1' : '0');
-		await this.refresh();
-		return value;
-	}
-
-	/**
-	 * Retrieves whether or not the system should repeat the current track.
-	 */
-	public async getReplay(): Promise<boolean> {
-		return await this.store.redis.get(this.keys.replay).then(d => d === '1');
-	}
-
-	public async setReplay(value: boolean): Promise<boolean> {
-		await this.store.redis.set(this.keys.replay, value ? '1' : '0');
-		await this.refresh();
-		this.client.emit('musicReplayUpdate', this, value);
-		return value;
-	}
-
 	/**
 	 * Retrieves the volume of the track in the queue.
 	 */
-
 	public async getVolume(): Promise<number> {
-		let data = await this.store.redis.get(this.keys.volume);
+		const player = this.player;
+		if (!player) return 100;
 
-		if (!data) {
-			const guildQuery = await trpcNode.guild.getGuild.query({
-				id: this.guildID
-			});
-
-			if (!guildQuery || !guildQuery.guild)
-				await this.setVolume(this.player.volume ?? 100); // saves to both
-
-			if (guildQuery.guild)
-				data =
-					guildQuery.guild.volume.toString() || this.player.volume.toString();
+		const queueStore = (this.client.music as any).queueStore;
+		if (queueStore) {
+			const stored = await queueStore.get(this.guildID);
+			if (stored) {
+				const parsed = await queueStore.parse(stored);
+				if (parsed && (parsed as any).volume !== undefined) {
+					return (parsed as any).volume;
+				}
+			}
 		}
 
-		return data ? Number(data) : 100;
+		const guildQuery = await trpcNode.guild.getGuild.query({
+			id: this.guildID
+		});
+
+		if (guildQuery?.guild) {
+			return guildQuery.guild.volume;
+		}
+
+		return player.volume ?? 100;
 	}
 
 	// set the volume of the track in the queue
 	public async setVolume(
 		value: number
 	): Promise<{ previous: number; next: number }> {
-		await this.player.setVolume(value);
-		const previous = await this.store.redis.getset(this.keys.volume, value);
-		await this.refresh();
+		const player = this.player;
+		if (!player) return { previous: 100, next: value };
+
+		const previous = player.volume;
+		await player.setVolume(value);
+
+		const queueStore = (this.client.music as any).queueStore;
+		if (queueStore) {
+			const stored = await queueStore.get(this.guildID);
+			const parsed = stored ? await queueStore.parse(stored) : {};
+			(parsed as any).volume = value;
+			await queueStore.set(this.guildID, queueStore.stringify(parsed as any));
+		}
 
 		await trpcNode.guild.updateVolume.mutate({
 			guildId: this.guildID,
-			volume: this.player.volume
+			volume: value
 		});
 
 		this.client.emit('musicSongVolumeUpdate', this, value);
 		return {
-			previous: previous === null ? 100 : Number(previous),
+			previous,
 			next: value
 		};
 	}
 
 	public async seek(position: number): Promise<void> {
-		await this.player.seek(position);
+		const player = this.player;
+		if (!player) return;
+		await player.seek(position);
 	}
 
 	// connect to a voice channel
 	public async connect(channelID: string): Promise<void> {
-		await this.player.connect(channelID, { deafened: true });
+		const player = this.createPlayer();
+		player.voiceChannelId = channelID;
+		await player.connect();
 	}
 
 	// leave the voice channel
 	public async leave(): Promise<void> {
+		const player = this.player;
+		if (!player) return;
+
 		if (await this.getEmbed()) {
 			await deletePlayerEmbed(this);
 		}
 		if (this.client.leaveTimers[this.guildID]) {
-			clearTimeout(this.client.leaveTimers[this.player.guildId]);
-			delete this.client.leaveTimers[this.player.guildId];
+			clearTimeout(this.client.leaveTimers[this.guildID]);
+			delete this.client.leaveTimers[this.guildID];
 		}
-		if (!this.player) return;
-		await this.player.disconnect();
-		await this.destroyPlayer();
+
+		await player.disconnect();
+		await player.destroy('queue_leave');
+		this._player = undefined;
 		await this.setTextChannelID(null);
-		await this.clear();
+		this.syncQueueToDB();
 	}
 
 	public async getTextChannel(): Promise<TextChannel | null> {
-		const id = await this.getTextChannelID();
-		if (id === null) return null;
+		const id = this.player?.textChannelId;
+		if (!id) return null;
 
 		const channel = this.guild.channels.cache.get(id) ?? null;
 		if (channel === null) {
@@ -306,44 +289,46 @@ export class Queue {
 	}
 
 	public getTextChannelID(): Promise<string | null> {
-		return this.store.redis.get(this.keys.text);
+		return Promise.resolve(this.player?.textChannelId || null);
 	}
 
 	public setTextChannelID(channelID: null): Promise<null>;
-
 	public async setTextChannelID(channelID: string): Promise<string>;
 	public async setTextChannelID(
 		channelID: string | null
 	): Promise<string | null> {
-		if (channelID === null) {
-			await this.store.redis.del(this.keys.text);
-		} else {
-			await this.store.redis.set(this.keys.text, channelID);
-			await this.refresh();
+		const player = this.player;
+		if (player && channelID) {
+			player.textChannelId = channelID;
 		}
-
 		return channelID;
 	}
 
 	public async getCurrentTrack(): Promise<Song | null> {
-		const value = await this.store.redis.get(this.keys.current);
-		return value ? this.parseSongString(value) : null;
+		const player = this.player;
+		if (!player?.queue.current) return null;
+		const track = player.queue.current;
+		return new Song(track as any, undefined, (track as any).requester);
 	}
 
 	public async getAt(index: number): Promise<Song | undefined> {
-		const value = await this.store.redis.lindex(this.keys.next, -index - 1);
-		return value ? this.parseSongString(value) : undefined;
+		const player = this.player;
+		if (!player) return undefined;
+		const track = player.queue.tracks[index] as any;
+		if (!track) return undefined;
+		return new Song(track, undefined, track.requester);
 	}
 
 	public async removeAt(position: number): Promise<void> {
-		await this.store.redis.lremat(this.keys.next, -position - 1);
-		await this.refresh();
+		const player = this.player;
+		if (!player) return;
+		player.queue.splice(position, 1);
+		this.syncQueueToDB();
 	}
 
 	public async next({ skipped = false } = {}): Promise<boolean> {
-		if (skipped) this.skipped = true;
-		// Sets the current position to 0.
-		await this.store.redis.del(this.keys.position);
+		const player = this.player;
+		if (!player) return false;
 
 		// Get whether or not the queue is on replay mode.
 		const replaying = await this.getReplay();
@@ -356,109 +341,155 @@ export class Queue {
 		// If it was skipped, set replay back to false.
 		if (replaying) await this.setReplay(false);
 
-		// Removes the next entry from the list and sets it as the current track.
-		const entry = await this.store.redis.rpopset(
-			this.keys.next,
-			this.keys.current
-		);
-		// If there was an entry to play, refresh the state and start playing.
-		if (entry) {
-			await this.refresh();
-			return this.start(false);
+		// Get next track from queue
+		const nextTrack = player.queue.tracks.shift();
+
+		if (nextTrack) {
+			player.queue.current = nextTrack as any;
+			const result = await this.start(false);
+			this.syncQueueToDB();
+			return result;
 		} else {
 			// If there was no entry, disconnect from the voice channel.
 			await this.leave();
 			this.client.emit('musicFinish', this, true);
+			this.syncQueueToDB();
 			return false;
 		}
 	}
 
 	public count(): Promise<number> {
-		return this.store.redis.llen(this.keys.next);
+		const player = this.player;
+		return Promise.resolve(player?.queue.tracks.length ?? 0);
 	}
 
 	public async moveTracks(from: number, to: number): Promise<void> {
-		await this.store.redis.lmove(this.keys.next, -from - 1, -to - 1); // work from the end of the list, since it's reversed
-		await this.refresh();
+		const player = this.player;
+		if (!player) return;
+		const tracks = player.queue.tracks;
+		if (from < 0 || from >= tracks.length || to < 0 || to >= tracks.length)
+			return;
+		const [track] = tracks.splice(from, 1);
+		tracks.splice(to, 0, track);
 	}
 
 	public async shuffleTracks(): Promise<void> {
-		await this.store.redis.lshuffle(this.keys.next, Date.now());
-		await this.refresh();
+		const player = this.player;
+		if (!player) return;
+		await player.queue.shuffle();
+		this.syncQueueToDB();
 	}
 
 	public async stop(): Promise<void> {
-		await this.player.stop();
+		const player = this.player;
+		if (!player) return;
+		await player.stopPlaying(true);
 	}
 
 	public async clearTracks(): Promise<void> {
-		await this.store.redis.del(this.keys.next);
+		const player = this.player;
+		if (!player) return;
+		player.queue.splice(0, player.queue.tracks.length);
+		this.syncQueueToDB();
 	}
 
 	public async skipTo(position: number): Promise<void> {
-		await this.store.redis.ltrim(this.keys.next, 0, position - 1);
+		const player = this.player;
+		if (!player) return;
+		// Remove all tracks before the target position
+		player.queue.splice(0, position);
 		await this.next({ skipped: true });
 	}
 
-	public refresh() {
-		return this.store.redis
-			.pipeline()
-			.pexpire(this.keys.next, kExpireTime)
-			.pexpire(this.keys.position, kExpireTime)
-			.pexpire(this.keys.current, kExpireTime)
-			.pexpire(this.keys.skips, kExpireTime)
-			.pexpire(this.keys.systemPause, kExpireTime)
-			.pexpire(this.keys.replay, kExpireTime)
-			.pexpire(this.keys.volume, kExpireTime)
-			.pexpire(this.keys.text, kExpireTime)
-			.pexpire(this.keys.embed, kExpireTime)
-			.exec();
-	}
+	public async nowPlaying(): Promise<{ song: Song; position: number } | null> {
+		const player = this.player;
+		if (!player?.queue.current) return null;
 
-	public clear(): Promise<number> {
-		return this.store.redis.del(
-			this.keys.next,
-			this.keys.position,
-			this.keys.current,
-			this.keys.skips,
-			this.keys.systemPause,
-			this.keys.replay,
-			this.keys.volume,
-			this.keys.text,
-			this.keys.embed
+		const track = player.queue.current;
+		const song = new Song(
+			track as any,
+			undefined,
+			(track as any).requester
 		);
-	}
-
-	public async nowPlaying(): Promise<NowPlaying | null> {
-		const [entry, position] = await Promise.all([
-			this.getCurrentTrack(),
-			this.store.redis.get(this.keys.position)
-		]);
-		if (entry === null) return null;
 
 		return {
-			song: entry,
-			position: isNullish(position) ? 0 : parseInt(position, 10)
+			song,
+			position: player.lastPosition ?? 0
 		};
 	}
 
 	public async tracks(start = 0, end = -1): Promise<Song[]> {
-		if (end === Infinity) end = -1;
-
-		const tracks = await this.store.redis.lrange(this.keys.next, start, end);
-		return [...tracks].map(this.parseSongString).reverse();
+		const player = this.player;
+		if (!player) return [];
+		const tracks = player.queue.tracks;
+		if (end === -1) end = tracks.length;
+		return tracks.slice(start, end).map(
+			(t: any) => new Song(t, undefined, t.requester)
+		);
 	}
 
 	public async setEmbed(id: string): Promise<void> {
-		await this.store.redis.set(this.keys.embed, id);
+		const player = this.player;
+		if (player) {
+			player.setData('embedMessageId', id);
+		}
 	}
 
 	public async getEmbed(): Promise<string | null> {
-		return this.store.redis.get(this.keys.embed);
+		const player = this.player;
+		if (!player) return null;
+		return player.getData<string>('embedMessageId') ?? null;
 	}
 
 	public async deleteEmbed(): Promise<void> {
-		await this.store.redis.del(this.keys.embed);
+		const player = this.player;
+		if (player) {
+			player.deleteData('embedMessageId');
+		}
+	}
+
+	// Get/set replay state using player custom data
+	public async getReplay(): Promise<boolean> {
+		const player = this.player;
+		if (!player) return false;
+		return player.getData<boolean>('replay') ?? false;
+	}
+
+	public async setReplay(value: boolean): Promise<boolean> {
+		const player = this.player;
+		if (player) {
+			player.setData('replay', value);
+		}
+		this.client.emit('musicReplayUpdate', this, value);
+		return value;
+	}
+
+	// Get system pause state
+	public async getSystemPaused(): Promise<boolean> {
+		const player = this.player;
+		if (!player) return false;
+		return player.getData<boolean>('systemPause') ?? false;
+	}
+
+	public async setSystemPaused(value: boolean): Promise<boolean> {
+		const player = this.player;
+		if (player) {
+			player.setData('systemPause', value);
+		}
+		return value;
+	}
+
+	public async clear(): Promise<number> {
+		const player = this.player;
+		if (player) {
+			player.queue.splice(0, player.queue.tracks.length);
+			player.queue.current = null;
+		}
+		return 0;
+	}
+
+	public refresh() {
+		return Promise.resolve();
 	}
 
 	public stringifySong(song: Song): string {
@@ -467,5 +498,51 @@ export class Queue {
 
 	public parseSongString(song: string): Song {
 		return JSON.parse(song);
+	}
+
+	public async syncQueueToDB(): Promise<void> {
+		try {
+			const player = this.player;
+			if (!player) return;
+
+			const currentTrack = player.queue.current;
+			const current = currentTrack
+				? {
+						title: (currentTrack as any).info?.title ?? 'Unknown',
+						author: (currentTrack as any).info?.author ?? 'Unknown',
+						uri: (currentTrack as any).info?.uri ?? '',
+						identifier: (currentTrack as any).info?.identifier ?? '',
+						sourceName: (currentTrack as any).info?.sourceName ?? 'unknown',
+						duration: (currentTrack as any).info?.duration ?? 0,
+						isStream: (currentTrack as any).info?.isStream ?? false,
+						isSeekable: (currentTrack as any).info?.isSeekable ?? true,
+						thumbnail: (currentTrack as any).info?.thumbnail ?? null,
+						encoded: (currentTrack as any).encoded ?? '',
+						requester: (currentTrack as any).requester ?? null
+					}
+				: null;
+
+			const tracks = player.queue.tracks.map((track: any) => ({
+				title: track.info?.title ?? 'Unknown',
+				author: track.info?.author ?? 'Unknown',
+				uri: track.info?.uri ?? '',
+				identifier: track.info?.identifier ?? '',
+				sourceName: track.info?.sourceName ?? 'unknown',
+				duration: track.info?.duration ?? 0,
+				isStream: track.info?.isStream ?? false,
+				isSeekable: track.info?.isSeekable ?? true,
+				thumbnail: track.info?.thumbnail ?? null,
+				encoded: track.encoded ?? '',
+				requester: track.requester ?? null
+			}));
+
+			await (trpcNode as any).queue.syncState.mutate({
+				guildId: this.guildID,
+				current,
+				tracks: JSON.stringify(tracks)
+			});
+		} catch {
+			// Silent fail — queue sync is best-effort
+		}
 	}
 }

@@ -6,7 +6,7 @@ import { trpcNode } from '../../trpc';
 
 @ApplyOptions<CommandOptions>({
 	name: 'remove-streamer',
-	description: 'Add a Stream alert from your favorite Twitch streamer',
+	description: 'Remove a Stream alert from your favorite Twitch streamer',
 	requiredUserPermissions: 'ModerateMembers',
 	preconditions: ['GuildOnly', 'isCommandDisabled']
 })

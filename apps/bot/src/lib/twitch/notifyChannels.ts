@@ -35,7 +35,7 @@ export async function notify(query: string[]) {
 							'Failed to Get Games, refreshing Access Token ' + error
 						);
 						await client.twitch.api
-							.getAccessToken('user:read:email')
+							.getAccessToken()
 							.then(response => {
 								client.twitch.auth = {
 									access_token: response.access_token,
@@ -49,7 +49,7 @@ export async function notify(query: string[]) {
 					});
 				for (const entry of query) {
 					const stream: TwitchStream = await streamMap.get(entry);
-					const game: TwitchGame = await gameMap.get(stream?.game_id);
+					const game: TwitchGame | undefined = gameMap.get(stream?.game_id);
 					client.twitch.notifyList[entry].live = stream ? true : false;
 
 					// Live
@@ -63,7 +63,7 @@ export async function notify(query: string[]) {
 						client.twitch.notifyList[entry].title = stream.title;
 						client.twitch.notifyList[entry].userName = stream.user_name;
 						client.twitch.notifyList[entry].viewers = stream.viewer_count;
-						client.twitch.notifyList[entry].boxArt = game.box_art_url;
+						client.twitch.notifyList[entry].boxArt = game?.box_art_url;
 
 						// Stream Started
 						if (client.twitch.notifyList[entry].messageSent == false) {
@@ -79,7 +79,7 @@ export async function notify(query: string[]) {
 										stream,
 										client.twitch.notifyList[entry].userName!,
 										client.twitch.notifyList[entry].logo,
-										game.box_art_url,
+										game?.box_art_url ?? '',
 										false, // Offline
 										false // Stream Update
 									);
@@ -218,7 +218,7 @@ export async function notify(query: string[]) {
 				);
 
 				await client.twitch.api
-					.getAccessToken('user:read:email')
+					.getAccessToken()
 					.then(response => {
 						client.twitch.auth = {
 							access_token: response.access_token,

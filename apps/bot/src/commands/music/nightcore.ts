@@ -1,7 +1,6 @@
 import { ApplyOptions } from '@sapphire/decorators';
 import { Command, CommandOptions } from '@sapphire/framework';
 import { container } from '@sapphire/framework';
-import type { Node, Player } from 'lavaclient';
 
 @ApplyOptions<CommandOptions>({
 	name: 'nightcore',
@@ -29,17 +28,24 @@ export class NightcoreCommand extends Command {
 	) {
 		const { client } = container;
 
-		const player = client.music.players.get(
-			interaction.guild!.id
-		) as Player<Node>;
+		const player = client.music.players.get(interaction.guild!.id);
 
-		player.filters.timescale = (player.nightcore = !player.nightcore)
-			? { speed: 1.125, pitch: 1.125, rate: 1 }
-			: undefined;
+		if (!player) {
+			return await interaction.reply(':x: No player found!');
+		}
 
-		await player.setFilters();
+		const currentNightcore = player.getData<boolean>('nightcore') ?? false;
+		const newNightcore = !currentNightcore;
+		player.setData('nightcore', newNightcore);
+
+		if (newNightcore) {
+			await player.filterManager.toggleNightcore(1.125, 1.125, 1);
+		} else {
+			await player.filterManager.toggleNightcore();
+		}
+
 		return await interaction.reply(
-			`Nightcore ${player.nightcore ? 'enabled' : 'disabled'}`
+			`Nightcore ${newNightcore ? 'enabled' : 'disabled'}`
 		);
 	}
 }

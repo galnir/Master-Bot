@@ -29,6 +29,7 @@ out
 Lavalink.jar
 application.yml
 application.yaml
+*/plugins/*
 
 # Typescript
 *.tsbuildinfo

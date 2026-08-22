@@ -29,7 +29,7 @@ export class QueueCommand extends Command {
 		interaction: Command.ChatInputCommandInteraction
 	) {
 		const { client } = container;
-		const queue = client.music.queues.get(interaction.guildId!);
+		const queue = client.queues.get(interaction.guildId!);
 		const baseEmbed = new EmbedBuilder().setColor('Red').setAuthor({
 			name: `${interaction.user.username}`,
 			iconURL: interaction.user.displayAvatarURL()
