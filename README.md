@@ -10,7 +10,7 @@
 
 ## Setup bot
 
-Create an [application.yml](application.yml.example) file root folder.
+Create an [application.yml](application.yml.example) file in the root folder.
 
 Download the latest Lavalink jar from [here](https://github.com/lavalink-devs/Lavalink/releases) and also place it in the root folder.
 
