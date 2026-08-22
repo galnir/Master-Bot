@@ -55,6 +55,7 @@ Note: if you are not hosting postgres on Heroku you do not need the SHADOW_DB_UR
 ```env
 # DB URL
 DATABASE_URL="postgresql://john:doe@localhost:5432/master-bot?schema=public"
+SHADOW_DB_URL="postgresql://john:doe@localhost:5432/master-bot-shadow?schema=public"
 
 # Bot Token
 DISCORD_TOKEN=""
