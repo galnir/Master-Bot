@@ -10,7 +10,7 @@
 
 ## Setup bot
 
-Create an [application.yml](application.yml.example) file in the root folder.
+Create an `application.yml` file in the root folder and copy the contents of the `application.yml.example` file into it.
 
 Download the latest Lavalink jar from [here](https://github.com/lavalink-devs/Lavalink/releases) and also place it in the root folder.
 
@@ -82,11 +82,13 @@ SPOTIFY_CLIENT_SECRET=""
 TWITCH_CLIENT_ID=""
 TWITCH_CLIENT_SECRET=""
 
+# IGDB
+IGDB_CLIENT_ID=""
+IGDB_CLIENT_SECRET=""
+
 # Other APIs
 NEWS_API=""
 GENIUS_API=""
-IGDB_CLIENT_ID=""
-IGDB_CLIENT_SECRET=""
 
 ```
 
