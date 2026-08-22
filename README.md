@@ -6,13 +6,13 @@
 ## System dependencies
 
 - [Node.js LTS or latest](https://nodejs.org/en/download/)
-- [Java 13](https://www.azul.com/downloads/?package=jdk#download-openjdk) (other versions have some issues with Lavalink)
+- [Java 17](https://www.azul.com/downloads/?package=jdk#download-openjdk) (other versions have some issues with Lavalink)
 
 ## Setup bot
 
-Create an [application.yml](https://github.com/freyacodes/lavalink/blob/master/LavalinkServer/application.yml.example) file root folder.
+Create an [application.yml](application.yml.example) file root folder.
 
-Download the latest Lavalink jar from [here](https://github.com/Cog-Creators/Lavalink-Jars/releases) and also place it in the root folder.
+Download the latest Lavalink jar from [here](https://github.com/lavalink-devs/Lavalink/releases) and also place it in the root folder.
 
 ### PostgreSQL
 
