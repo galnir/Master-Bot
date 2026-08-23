@@ -145,33 +145,45 @@ export const guildRouter = createTRPCRouter({
 		}
 
 		try {
-			const dbGuilds = await ctx.prisma.guild.findMany({
-				where: {
-					ownerId: account.providerAccountId
-				}
-			});
-
 			const response = await getUserGuilds(
 				account.access_token,
 				account.refresh_token,
 				account.userId
 			);
 
-			// get the guilds from response data
-			const apiGuilds = response.data as APIGuild[];
+			const apiGuildsData = response.data;
+			if (!Array.isArray(apiGuildsData)) {
+				return { guilds: [] };
+			}
 
-			const apiGuildsOwns = apiGuilds.filter(guild => guild.owner);
+			// Discord MANAGE_GUILD (0x20) + ADMINISTRATOR (0x8)
+			const MANAGE_GUILD = 0x20;
+			const ADMINISTRATOR = 0x8;
+
+			const apiGuilds = (apiGuildsData as APIGuild[]).map(guild => ({
+				id: guild.id,
+				name: guild.name,
+				icon: guild.icon,
+				owner: guild.owner,
+				hasAdmin: guild.owner ||
+					(Number(guild.permissions ?? 0) & ADMINISTRATOR) !== 0 ||
+					(Number(guild.permissions ?? 0) & MANAGE_GUILD) !== 0
+			}));
+
+			// Check which guilds the bot is in (have a DB record)
+			const dbGuilds = await ctx.prisma.guild.findMany();
+			const dbGuildIds = new Set(dbGuilds.map(g => g.id));
 
 			return {
-				apiGuilds: apiGuildsOwns,
-				dbGuilds,
-				apiGuildsIds: apiGuildsOwns.map(guild => guild.id),
-				dbGuildsIds: dbGuilds.map(guild => guild.id)
+				guilds: apiGuilds.map(g => ({
+					...g,
+					botPresent: dbGuildIds.has(g.id)
+				}))
 			};
 		} catch (error) {
 			throw new TRPCError({
 				code: 'INTERNAL_SERVER_ERROR',
-				message: 'Something went wrong when trying to fetch guilds from DB'
+				message: 'Something went wrong when trying to fetch guilds'
 			});
 		}
 	})

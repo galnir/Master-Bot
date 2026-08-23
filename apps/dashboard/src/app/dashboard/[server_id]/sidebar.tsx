@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { MessageCircle, ChevronRightSquare, Music } from 'lucide-react';
+import { MessageCircle, ChevronRightSquare, Music, BookOpen, HelpCircle } from 'lucide-react';
 import Logo from '~/components/logo';
 
 const links = [
@@ -17,6 +17,16 @@ const links = [
 		href: 'queue',
 		label: 'Queue',
 		icon: Music
+	},
+	{
+		href: 'commands-info',
+		label: 'Command Info',
+		icon: BookOpen
+	},
+	{
+		href: 'faq',
+		label: 'FAQ',
+		icon: HelpCircle
 	}
 ];
 

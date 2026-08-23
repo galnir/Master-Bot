@@ -1,16 +1,20 @@
 import { auth } from '@master-bot/auth';
 import { redirect } from 'next/navigation';
 import { prisma } from '@master-bot/db';
-import Sidebar from './sidebar';
-import HeaderButtons from '~/components/header-buttons';
+import { GuildPermissionsProvider } from './permissions-context';
 
-export default async function Layout({
+const MANAGE_GUILD = 0x20;
+const ADMINISTRATOR = 0x8;
+const MODERATE_MEMBERS = 0x4000000000;
+
+export default async function GuildLayout({
 	params,
 	children
 }: {
-	params: { server_id: string };
+	params: Promise<{ server_id: string }>;
 	children: React.ReactNode;
 }) {
+	const { server_id } = await params;
 	const session = await auth();
 
 	if (!session?.user) {
@@ -19,28 +23,48 @@ export default async function Layout({
 
 	const guild = await prisma.guild.findUnique({
 		where: {
-			id: params.server_id,
+			id: server_id,
 			ownerId: session.user.discordId
 		}
 	});
 
 	if (!guild) {
-		redirect('/');
+		redirect('/dashboard');
+	}
+
+	// Check user permissions in this guild via Discord API
+	let hasManageServer = false;
+	let hasDJRole = false;
+	let hasModerateMembers = false;
+
+	try {
+		const account = await prisma.account.findFirst({
+			where: { userId: session.user.id }
+		});
+
+		if (account?.access_token) {
+			const resp = await fetch(
+				`https://discord.com/api/v10/users/@me/guilds/${guild.id}`,
+				{ headers: { Authorization: `Bearer ${account.access_token}` } }
+			);
+			if (resp.ok) {
+				const data = await resp.json();
+				const perms = Number(data.permissions ?? 0);
+				hasManageServer = (perms & ADMINISTRATOR) !== 0 || (perms & MANAGE_GUILD) !== 0;
+				hasModerateMembers = (perms & MODERATE_MEMBERS) !== 0 || hasManageServer;
+			}
+		}
+	} catch {
+		// Permission check failed — default to no elevated permissions
 	}
 
 	return (
-		<div className="flex h-screen">
-			<section className="border-r border-slate-600 px-6 py-4">
-				<Sidebar server_id={params.server_id} />
-			</section>
-			<section className="flex-1 flex flex-col">
-				<header className="flex justify-end px-6 py-4">
-					<HeaderButtons />
-				</header>
-				<main className="dark:bg-slate-800 bg-slate-300 flex-1 p-6 overflow-auto">
-					{children}
-				</main>
-			</section>
-		</div>
+		<GuildPermissionsProvider
+			hasManageServer={hasManageServer}
+			hasModerateMembers={hasModerateMembers}
+			hasDJRole={hasManageServer}
+		>
+			{children}
+		</GuildPermissionsProvider>
 	);
 }

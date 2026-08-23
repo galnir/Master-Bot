@@ -32,7 +32,6 @@ export function TRPCReactProvider(props: {
 
 	const [trpcClient] = useState(() =>
 		api.createClient({
-			transformer: superjson,
 			links: [
 				loggerLink({
 					enabled: opts =>
@@ -40,6 +39,7 @@ export function TRPCReactProvider(props: {
 						(opts.direction === 'down' && opts.result instanceof Error)
 				}),
 				unstable_httpBatchStreamLink({
+					transformer: superjson,
 					url: `${getBaseUrl()}/api/trpc`,
 					headers() {
 						const headers = new Map(props.headers);

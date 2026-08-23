@@ -18,16 +18,17 @@ export const metadata: Metadata = {
 	description: 'Master bot monorepo with shared backend for web & bot apps'
 };
 
-export default function Layout(props: { children: React.ReactNode }) {
+export default async function Layout(props: { children: React.ReactNode }) {
+	const hdrs = await headers();
 	return (
-		<html lang="en">
+		<html lang="en" suppressHydrationWarning>
 			<body
 				className={[
 					'font-sans dark:bg-slate-900 bg-white h-screen',
 					fontSans.variable
 				].join(' ')}
 			>
-				<TRPCReactProvider headers={headers()}>
+				<TRPCReactProvider headers={hdrs}>
 					<ThemeProvider attribute="class" defaultTheme="system" enableSystem>
 						<>{props.children}</>
 						<Toaster />

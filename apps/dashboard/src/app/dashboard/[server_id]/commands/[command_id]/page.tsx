@@ -4,7 +4,7 @@ import {
 	type APIApplicationCommandPermission,
 	ApplicationCommandPermissionType
 } from 'discord-api-types/v10';
-import { useState } from 'react';
+import { useState, use } from 'react';
 import { api } from '~/utils/api';
 import { useToast } from '~/components/ui/use-toast';
 import {
@@ -24,15 +24,16 @@ interface Role {
 export default function CommandPage({
 	params
 }: {
-	params: {
+	params: Promise<{
 		server_id: string;
 		command_id: string;
-	};
+	}>;
 }) {
+	const { server_id, command_id } = use(params);
 	const { data, isLoading } = api.command.getCommandAndGuildChannels.useQuery(
 		{
-			guildId: params.server_id,
-			commandId: params.command_id
+			guildId: server_id,
+			commandId: command_id
 		},
 		{
 			refetchOnReconnect: false,
@@ -48,14 +49,14 @@ export default function CommandPage({
 	return (
 		<>
 			<h1 className="text-3xl font-semibold mb-4">Edit {data.command.name}</h1>
-			<PermissionsEdit
+				<PermissionsEdit
 				roles={sortRolePermissions({
 					roles: data.roles,
 					permissions: data.permissions
 				})}
 				allRoles={data.roles}
-				guildId={params.server_id}
-				commandId={params.command_id}
+				guildId={server_id}
+				commandId={command_id}
 			/>
 		</>
 	);

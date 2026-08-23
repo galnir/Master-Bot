@@ -13,7 +13,7 @@ import { QueueStore } from './lib/music/classes/QueueStore';
 import Redis from 'ioredis';
 
 ApplicationCommandRegistries.setDefaultBehaviorWhenNotIdentical(
-	RegisterBehavior.BulkOverwrite
+	RegisterBehavior.VerboseOverwrite
 );
 
 async function runStartupTasks() {
@@ -77,12 +77,8 @@ client.music.nodeManager.on('error', (node: any, error: any) => {
 });
 
 client.on('ready', async () => {
-	// Register commands to all connected guilds for instant availability
-	const guildIds = [...client.guilds.cache.keys()];
-	if (guildIds.length) {
-		ApplicationCommandRegistries.setDefaultGuildIds(guildIds);
-		Logger.info(`Registering commands to ${guildIds.length} guild(s): ${guildIds.join(', ')}`);
-	}
+	// Commands are registered globally via VerifiedIncremental — only changed commands are updated
+	Logger.info(`Logged in as ${client.user?.tag}. Commands registered globally.`);
 
 	try {
 		client.music.init({ id: client.user!.id, username: client.user!.username });
