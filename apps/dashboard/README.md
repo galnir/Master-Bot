@@ -1,28 +1,38 @@
-# Create T3 App
+# Master-Bot Dashboard
 
-This is a [T3 Stack](https://create.t3.gg/) project bootstrapped with `create-t3-app`.
+Web dashboard for Master-Bot built with Next.js 15, React 19, tRPC, Prisma, and Tailwind CSS.
 
-## What's next? How do I make an app with this?
+## Tech Stack
 
-We try to keep this project as simple as possible, so you can start with just the scaffolding we set up for you, and add additional things later when they become necessary.
-
-If you are not familiar with the different technologies used in this project, please refer to the respective docs. If you still are in the wind, please join our [Discord](https://t3.gg/discord) and ask for help.
-
-- [Next.js](https://nextjs.org)
-- [NextAuth.js](https://next-auth.js.org)
-- [Prisma](https://prisma.io)
+- [Next.js 15](https://nextjs.org) (App Router)
+- [React 19](https://react.dev)
+- [NextAuth.js v5](https://next-auth.js.org) (Discord OAuth)
+- [tRPC](https://trpc.io) (type-safe API)
+- [Prisma](https://prisma.io) (database ORM)
 - [Tailwind CSS](https://tailwindcss.com)
-- [tRPC](https://trpc.io)
+- [Radix UI](https://www.radix-ui.com) (accessible components)
 
-## Learn More
+## Features
 
-To learn more about the [T3 Stack](https://create.t3.gg/), take a look at the following resources:
+- Discord OAuth login
+- Server selector showing all guilds the user has access to
+- Permission-based access (Manage Server or Administrator required for management)
+- Guild overview with stats (volume, welcome messages, disabled commands, etc.)
+- Command management (enable/disable bot commands per server)
+- Welcome message configuration
+- Music queue management (view, skip, remove, reorder tracks)
+- Command reference and FAQ pages
 
-- [Documentation](https://create.t3.gg/)
-- [Learn the T3 Stack](https://create.t3.gg/en/faq#what-learning-resources-are-currently-available) — Check out these awesome tutorials
+## Development
 
-You can check out the [create-t3-app GitHub repository](https://github.com/t3-oss/create-t3-app) — your feedback and contributions are welcome!
+The dashboard is automatically started by the bot process. To run it standalone:
 
-## How do I deploy this?
+```bash
+pnpm dev
+```
 
-Follow our deployment guides for [Vercel](https://create.t3.gg/en/deployment/vercel) and [Docker](https://create.t3.gg/en/deployment/docker) for more information.
+This starts the Next.js dev server on port 3000.
+
+## Environment Variables
+
+See the root `.env.example` for the full list of required variables.
