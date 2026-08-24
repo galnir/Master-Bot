@@ -7,6 +7,8 @@ import { discordApi } from '../utils/axiosWithRefresh';
 
 const fetch = getFetch();
 
+const BOT_API_URL = process.env.BOT_API_URL || 'http://127.0.0.1:3001';
+
 function getUserGuilds(
 	access_token: string,
 	refresh_token: string,
@@ -22,6 +24,17 @@ function getUserGuilds(
 			'X-Refresh-Token': refresh_token
 		}
 	});
+}
+
+async function getBotGuildIds(): Promise<Set<string>> {
+	try {
+		const res = await fetch(`${BOT_API_URL}/api/bot/guilds`);
+		const data = await res.json() as { guilds: { id: string }[] };
+		return new Set(data.guilds.map(g => g.id));
+	} catch {
+		// Bot API not reachable — fall back to DB
+		return new Set();
+	}
 }
 
 export const guildRouter = createTRPCRouter({
@@ -170,14 +183,17 @@ export const guildRouter = createTRPCRouter({
 					(Number(guild.permissions ?? 0) & MANAGE_GUILD) !== 0
 			}));
 
-			// Check which guilds the bot is in (have a DB record)
-			const dbGuilds = await ctx.prisma.guild.findMany();
-			const dbGuildIds = new Set(dbGuilds.map(g => g.id));
+			// Try bot API first for live guild list, fall back to DB
+			let botGuildIds = await getBotGuildIds();
+			if (botGuildIds.size === 0) {
+				const dbGuilds = await ctx.prisma.guild.findMany();
+				botGuildIds = new Set(dbGuilds.map(g => g.id));
+			}
 
 			return {
 				guilds: apiGuilds.map(g => ({
 					...g,
-					botPresent: dbGuildIds.has(g.id)
+					botPresent: botGuildIds.has(g.id)
 				}))
 			};
 		} catch (error) {

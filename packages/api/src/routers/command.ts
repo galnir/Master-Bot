@@ -3,8 +3,7 @@ import { TRPCError } from '@trpc/server';
 import type {
 	APIApplicationCommandPermission,
 	APIGuildChannel,
-	APIRole,
-	ChannelType
+	APIRole
 } from 'discord-api-types/v10';
 import { z } from 'zod';
 
@@ -167,8 +166,8 @@ export const commandRouter = createTRPCRouter({
 						.then((res: any) => res.data)
 				]);
 
-				const channels =
-					guildChannelsResponse as APIGuildChannel<ChannelType>[];
+			const channels =
+				guildChannelsResponse as APIGuildChannel<any>[];
 				const roles = guildRolesResponse as APIRole[];
 				const command = commandResponse as CommandType;
 				const permissions = permissionsResponse;

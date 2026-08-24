@@ -11,6 +11,9 @@ import { trpcNode } from './trpc';
 import { execSync } from 'child_process';
 import { QueueStore } from './lib/music/classes/QueueStore';
 import Redis from 'ioredis';
+import { startBotApi } from './lib/botApi';
+import { spawn, type ChildProcess } from 'child_process';
+import { resolve } from 'path';
 
 ApplicationCommandRegistries.setDefaultBehaviorWhenNotIdentical(
 	RegisterBehavior.VerboseOverwrite
@@ -77,8 +80,29 @@ client.music.nodeManager.on('error', (node: any, error: any) => {
 });
 
 client.on('ready', async () => {
-	// Commands are registered globally via VerifiedIncremental — only changed commands are updated
 	Logger.info(`Logged in as ${client.user?.tag}. Commands registered globally.`);
+
+	// Sync all guilds from cache into the DB so the dashboard knows which servers the bot is in
+	try {
+		const guilds = client.guilds.cache;
+		let synced = 0;
+		for (const [, guild] of guilds) {
+			try {
+				const owner = await guild.fetchOwner();
+				await trpcNode.guild.create.mutate({
+					id: guild.id,
+					name: guild.name,
+					ownerId: owner.id
+				});
+				synced++;
+			} catch {
+				// Guild may already exist — that's fine
+			}
+		}
+		Logger.info(`Synced ${synced}/${guilds.size} guilds to database`);
+	} catch (err) {
+		Logger.error('Guild sync failed: ' + err);
+	}
 
 	try {
 		client.music.init({ id: client.user!.id, username: client.user!.username });
@@ -160,9 +184,52 @@ client.on('listenerError', (err: any) => {
 	console.log('Client Listener ' + err);
 });
 
+function spawnDashboard(): ChildProcess | null {
+	const dashboardDir = resolve(__dirname, '..', '..', '..', 'apps', 'dashboard');
+	Logger.info(`Starting dashboard from ${dashboardDir}...`);
+	const child = spawn('pnpm', ['dev'], {
+		cwd: dashboardDir,
+		stdio: 'inherit',
+		shell: true,
+		detached: true
+	});
+	child.on('error', (err) => {
+		Logger.error('Dashboard spawn error: ' + err.message);
+	});
+	child.unref();
+	return child;
+}
+
+async function waitForDashboard(timeout = 30000): Promise<boolean> {
+	const start = Date.now();
+	while (Date.now() - start < timeout) {
+		try {
+			const res = await fetch('http://localhost:3000');
+			if (res.ok) return true;
+		} catch {
+			// Not ready yet
+		}
+		await new Promise(r => setTimeout(r, 1000));
+	}
+	return false;
+}
+
 const main = async () => {
 	try {
 		await runStartupTasks();
+
+		// Start the dashboard as a child process
+		spawnDashboard();
+		const dashReady = await waitForDashboard();
+		if (dashReady) {
+			Logger.info('Dashboard is ready');
+		} else {
+			Logger.warn('Dashboard health check timed out — continuing anyway');
+		}
+
+		// Start the live state API so the dashboard can query the bot directly
+		startBotApi(client);
+
 		await client.login(env.DISCORD_TOKEN);
 
 		// Poll for dashboard queue commands every 2 seconds

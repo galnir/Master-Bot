@@ -87,7 +87,7 @@ export class Connect4Game {
 				.setFooter({ text: 'Incase of invisible board click 🔄' })
 				.setTimestamp();
 
-			await interaction.channel
+			await (interaction.channel as import('discord.js').TextChannel)
 				?.send({ embeds: [Embed] })
 				.then(async (message: Message) => {
 					const embed = new EmbedBuilder(message.embeds[0].data);
@@ -311,7 +311,7 @@ export class Connect4Game {
 					}
 				}
 
-				return await interaction.channel
+				return await (interaction.channel as import('discord.js').TextChannel)
 					?.send({
 						files: [
 							new AttachmentBuilder(canvas.toBuffer('image/png'), {

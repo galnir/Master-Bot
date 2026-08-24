@@ -1,7 +1,6 @@
 import { getFetch } from '@trpc/client';
 import type {
-	APIGuildChannel,
-	APIGuildTextChannel
+	APIGuildChannel
 } from 'discord-api-types/v10';
 import { z } from 'zod';
 
@@ -34,7 +33,7 @@ export const channelRouter = createTRPCRouter({
 			const responseChannels =
 				(await response.json()) as APIGuildChannel<any>[];
 
-			const channels: APIGuildTextChannel<0>[] = responseChannels.filter(
+			const channels: APIGuildChannel<any>[] = responseChannels.filter(
 				channel => channel.type === 0
 			);
 			return { channels };

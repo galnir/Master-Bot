@@ -69,7 +69,7 @@ export class RedditCommand extends Command {
 		interaction: Command.ChatInputCommandInteraction
 	) {
 		await interaction.deferReply();
-		const channel = interaction.channel;
+		const channel = interaction.channel as import('discord.js').TextChannel | null;
 		if (!channel) return await interaction.reply('Something went wrong :('); // type guard
 		const subreddit = interaction.options.getString('subreddit', true);
 		const sort = interaction.options.getString('sort', true);
