@@ -276,6 +276,27 @@ Master-Bot/
 Fork it and submit a pull request!
 Anyone is welcome to suggest new features and improve code quality!
 
+## Resources
+
+### API Keys
+
+- [Getting a GIPHY API key](https://developers.giphy.com/docs/api/keys) — Required for `/gif`, `/anime`, `/amongus`, `/doggo`, `/jojo`, `/gintama`
+- [Getting a Genius API key](https://genius.com/api-clients/new) — Required for `/lyrics`
+- [Getting a Twitch API key](https://github.com/Bacon-Fixation/Master-Bot/wiki/Getting-Your-Twitch-API-Info) — Required for stream alerts and IGDB game search
+- [Getting a Spotify API key](https://developer.spotify.com/dashboard) — Required for playing Spotify tracks
+
+### Setup Guides
+
+- [Installing Node.js on Debian](https://www.digitalocean.com/community/tutorials/how-to-set-up-a-node-js-application-for-production-on-debian-9)
+- [Installing Node.js on Windows](https://treehouse.github.io/installation-guides/windows/node-windows.html)
+- [Installing on a Raspberry Pi](https://github.com/galnir/Master-Bot/wiki/Running-the-bot-on-a-Raspberry-Pi)
+
+### LavaLink Setup
+
+- [Using a Repl.it LavaLink server](https://github.com/galnir/Master-Bot/wiki/Setting-Up-LavaLink-with-a-Replit-server)
+- [Using a public LavaLink server](https://github.com/galnir/Master-Bot/wiki/Setting-Up-LavaLink-with-a-public-LavaLink-Server)
+- [Using an Internal LavaLink server](https://github.com/galnir/Master-Bot/wiki/Setting-up-LavaLink-with-an-Internal-LavaLink-server)
+
 ## Contributors
 
 **[Bacon Fixation](https://github.com/Bacon-Fixation) - Countless contributions**
