@@ -70,17 +70,17 @@ Master-Bot/
 
 ## Commands
 
-| Category | Commands | Key Commands |
-|----------|----------|--------------|
-| **Music** | 24 | `/play`, `/queue`, `/skip`, `/search`, `/spotify`, `/bassboost`, `/nightcore` |
-| **Moderation** | 8 | `/kick`, `/ban`, `/mute`, `/warn`, `/purge`, `/slowmode` |
-| **Info** | 6 | `/serverinfo`, `/userinfo`, `/roleinfo`, `/avatar`, `/ping`, `/stats` |
-| **Administration** | 3 | `/autorole`, `/enable-command`, `/disable-command` |
-| **Logging** | 2 | `/setlogchannel`, `/toggle-logs` |
-| **Fun** | 17 | `/connect4`, `/tictactoe`, `/trivia`, `/rps`, `/coinflip` |
-| **GIFs** | 12 | `/gif`, `/anime`, `/cat`, `/doggo`, `/hug`, `/pat`, `/waifu` |
-| **Twitch** | 4 | `/add-twitch-channel`, `/remove-twitch-channel`, `/game` |
-| **Other** | 1 | `/help` (interactive) |
+| Category | Commands |
+|----------|----------|
+| **Music** | `/play`, `/playnow`, `/pause`, `/resume`, `/skip`, `/previous`, `/stop`, `/disconnect`, `/queue`, `/remove`, `/clear`, `/shuffle`, `/loop`, `/move`, `/nowplaying`, `/lyrics`, `/search`, `/spotify`, `/soundcloud`, `/bassboost`, `/nightcore`, `/vaporwave`, `/8d`, `/slowed`, `/resetfilters` |
+| **Moderation** | `/kick`, `/ban`, `/unban`, `/mute`, `/unmute`, `/warn`, `/purge`, `/slowmode` |
+| **Info** | `/serverinfo`, `/userinfo`, `/roleinfo`, `/avatar`, `/stats`, `/ping` |
+| **Fun** | `/connect4`, `/tictactoe`, `/trivia`, `/trivia set-points`, `/trivia stop`, `/trivia leaderboards`, `/rps`, `/coinflip`, `/dice` |
+| **GIFs** | `/gif`, `/anime`, `/amongus`, `/cat`, `/doggo`, `/jojo`, `/gintama`, `/baka`, `/hug`, `/pat`, `/slap`, `/waifu` |
+| **Twitch** | `/add-twitch-channel`, `/remove-twitch-channel`, `/twitch-alerts`, `/game` |
+| **Administration** | `/autorole`, `/enable-command`, `/disable-command` |
+| **Logging** | `/setlogchannel`, `/toggle-logs` |
+| **Other** | `/help` |
 
 See [docs/commands/](docs/commands/index.md) for full command details and usage.
 
