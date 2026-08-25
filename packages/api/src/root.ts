@@ -2,6 +2,7 @@ import { channelRouter } from './routers/channel';
 import { commandRouter } from './routers/command';
 import { guildRouter } from './routers/guild';
 import { hubRouter } from './routers/hub';
+import { logsRouter } from './routers/logs';
 import { playlistRouter } from './routers/playlist';
 import { queueRouter } from './routers/queue';
 import { reminderRouter } from './routers/reminder';
@@ -24,7 +25,8 @@ export const appRouter = createTRPCRouter({
 	command: commandRouter,
 	hub: hubRouter,
 	reminder: reminderRouter,
-	warn: warnRouter
+	warn: warnRouter,
+	logs: logsRouter
 });
 
 // export type definition of API

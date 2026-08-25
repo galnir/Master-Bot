@@ -14,12 +14,6 @@ export class SlowmodeCommand extends Command {
 				.setName(this.name)
 				.setDescription(this.description)
 				.setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels)
-				.addChannelOption(option =>
-					option
-						.setName('channel')
-						.setDescription('The channel to set slowmode for')
-						.setRequired(false)
-				)
 				.addIntegerOption(option =>
 					option
 						.setName('seconds')
@@ -27,6 +21,12 @@ export class SlowmodeCommand extends Command {
 						.setMinValue(0)
 						.setMaxValue(21600)
 						.setRequired(true)
+				)
+				.addChannelOption(option =>
+					option
+						.setName('channel')
+						.setDescription('The channel to set slowmode for')
+						.setRequired(false)
 				)
 		);
 	}

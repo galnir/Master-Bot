@@ -10,7 +10,7 @@ import {
 } from '~/components/ui/dropdown';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Server } from 'lucide-react';
+import { Server, Terminal } from 'lucide-react';
 import { SignIn, SignOut } from '~/components/auth';
 import { ModeToggle } from '~/components/theme-toggle';
 
@@ -57,6 +57,15 @@ export default async function HeaderButtons() {
 								>
 									<Server />
 									<span className="ml-2">My Servers</span>
+								</Link>
+							</DropdownMenuItem>
+							<DropdownMenuItem>
+								<Link
+									href="/dashboard/logs"
+									className="w-full h-full flex items-center"
+								>
+									<Terminal />
+									<span className="ml-2">Console Logs</span>
 								</Link>
 							</DropdownMenuItem>
 							<DropdownMenuSeparator className="bg-gray-400" />

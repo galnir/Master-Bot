@@ -1,28 +1,41 @@
-FROM --platform=linux/amd64 node:18-slim
+FROM --platform=linux/amd64 node:22-slim
+
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
-ENV NEXT_TELEMETRY_DISABLED 1
-WORKDIR "/Master-Bot"
+ENV NEXT_TELEMETRY_DISABLED=1
+WORKDIR /Master-Bot
 
-# Ports for the Dashboard  
+# Ports
 EXPOSE 3000
-ENV PORT 3000
+ENV PORT=3000
 
-# Install prerequisites and register fonts
+# Install system dependencies
 RUN apt-get update && apt-get upgrade -y -q && \
-    apt-get install -y -q openssl && \
-    apt-get install -y -q --no-install-recommends libfontconfig1 && \ 
-    npm install -g pnpm 
+    apt-get install -y -q openssl --no-install-recommends && \
+    corepack enable && \
+    corepack prepare pnpm@latest --activate && \
+    rm -rf /var/lib/apt/lists/*
 
-# Copy files to Container (Excluding whats in .dockerignore)
+# Copy dependency files first for layer caching
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json ./
+COPY apps/bot/package.json apps/bot/package.json
+COPY apps/dashboard/package.json apps/dashboard/package.json
+COPY packages/api/package.json packages/api/package.json
+COPY packages/auth/package.json packages/auth/package.json
+COPY packages/config/package.json packages/config/package.json
+COPY packages/db/package.json packages/db/package.json
+
+# Install dependencies
+RUN pnpm install --frozen-lockfile
+
+# Copy source code
 COPY ./ ./
-RUN pnpm install --ignore-scripts && pnpm -F * build 
 
-# If you are running Master-Bot in a Standalone Container and need to connect to a service on localhost uncomment the following ENV for each service running on the containers host
-# ENV POSTGRES_HOST="host.docker.internal"
-# ENV REDIS_HOST="host.docker.internal"
-# ENV LAVA_HOST="host.docker.internal"
+# Generate Prisma client and build
+RUN pnpm -F @master-bot/db db:generate && \
+    pnpm -r build
 
-# Uncomment the following for Standalone Master-Bot Docker Container Build
-# RUN pnpm db:push
-# CMD ["pnpm", "-r", "start"]
+# If running standalone, uncomment to push schema:
+# RUN pnpm -F @master-bot/db db:push
+
+CMD ["pnpm", "-r", "start"]

@@ -27,7 +27,8 @@ cp application.yml.example Lavalink/application.yml
 # Edit .env with your tokens
 
 # Start everything (LavaLink + Bot + Dashboard)
-python -m _scripts.start_services --all
+# Terminal 1: java -jar Lavalink.jar
+# Terminal 2: pnpm dev
 ```
 
 ## Documentation

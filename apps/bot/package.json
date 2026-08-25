@@ -10,7 +10,6 @@
 		"build": "pnpm with-env tsc && xcopy scripts dist\\scripts /E /I /Y && xcopy scripts\\audio dist\\audio /E /I /Y",
 		"watch": "tsc --watch",
 		"copy-scripts": "pnpx ncp ./scripts ./dist/",
-		"dev": "pnpm build && pnpm copy-scripts && run-p watch start",
 		"start": "pnpm with-env node dist/index.js",
 		"with-env": "dotenv -e ../../.env --"
 	},
@@ -54,6 +53,7 @@
 		"@types/node": "^22.13.5",
 		"@typescript-eslint/eslint-plugin": "^8.67.0",
 		"@typescript-eslint/parser": "^8.67.0",
+		"concurrently": "^10.0.5",
 		"dotenv": "^16.3.1",
 		"dotenv-cli": "^7.3.0",
 		"prettier": "^3.1.0",

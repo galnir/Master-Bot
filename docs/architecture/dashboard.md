@@ -9,7 +9,9 @@ app/
 ├── page.tsx                          # Landing page (home)
 ├── dashboard/
 │   ├── page.tsx                      # Server selector
+│   ├── logs/page.tsx                 # Console logs (bot owner-only)
 │   ├── [server_id]/
+│   │   ├── page.tsx                  # Server overview
 │   │   ├── commands/page.tsx         # Command list with search
 │   │   ├── commands/[command_id]/
 │   │   │   └── page.tsx             # Command detail + enable/disable
@@ -19,22 +21,35 @@ app/
 │   │   └── welcome-message/
 │   │       └── page.tsx             # Welcome message editor
 │   └── api/
-│       ├── auth/[...nextauth]/page.tsx  # NextAuth Discord OAuth
-│       └── trpc/[trpc]/page.tsx         # tRPC API endpoint
+│       ├── auth/[...nextauth]/route.ts  # NextAuth Discord OAuth
+│       └── trpc/[trpc]/route.ts         # tRPC API endpoint
 └── layout.tsx                        # Root layout with providers
 ```
 
 ## Authentication
 
 - **NextAuth.js 5** with Discord OAuth provider
-- Session contains: `user.id`, `user.name`, `user.image`
+- Session contains: `user.id`, `user.discordId`, `user.name`, `user.image`
 - Dashboard checks `guild.owner_id === user.id` for admin access
+- Console logs page checks if logged-in user is the bot owner (via `/api/bot/owner`)
+
+## Console Logs Page
+
+Bot owner-only page at `/dashboard/logs` (accessible from header dropdown):
+- Service selector sidebar (LavaLink, Bot, Dashboard, TSC)
+- Winston daily rotate log history (last 7 days)
+- Auto-refresh toggle (every 5 seconds)
+- Search/filter within logs
+- Download full log files
+- Bot status card (guild count, memory, LavaLink/Redis/Twitch state)
+
+Data flows: Dashboard → tRPC `logs` router → Bot API (`/api/bot/logs`) → filesystem
 
 ## Live State Integration
 
 The dashboard polls the bot's live state API for real-time data:
 
-- **Queue page** — polls `/api/music/queue` every 3 seconds
+- **Queue page** — polls bot API every 3 seconds
 - **Now playing** — shows current track, position, progress bar
 - **Member counts** — fetched from Discord API via bot
 
@@ -43,8 +58,8 @@ The dashboard polls the bot's live state API for real-time data:
 Shared between bot and dashboard:
 
 - **guild** — Server settings (prefix, welcome, logging, autorole)
-- **songRequest** — Queue persistence (add/remove/clear)
+- **queue** — Queue persistence (add/remove/clear, dashboard commands)
 - **twitch** — Stream alerts (add/remove/toggle)
 - **command** — Per-server command enable/disable
 - **warn** — User warnings (add/count/list/remove)
-- **musicState** — Live player state (from bot API)
+- **logs** — Console log files (owner-only, proxies to bot API)

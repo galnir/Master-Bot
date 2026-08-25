@@ -9,7 +9,8 @@ export const env = createEnv({
 	server: {
 		DATABASE_URL: z.string().url(),
 		DISCORD_TOKEN: z.string(),
-		DISCORD_CLIENT_ID: z.string()
+		DISCORD_CLIENT_ID: z.string(),
+		BOT_API_SECRET: z.string()
 	},
 	/**
 	 * Specify your client-side environment variables schema here.
@@ -25,6 +26,7 @@ export const env = createEnv({
 		DATABASE_URL: process.env.DATABASE_URL,
 		DISCORD_TOKEN: process.env.DISCORD_TOKEN,
 		DISCORD_CLIENT_ID: process.env.DISCORD_CLIENT_ID,
+		BOT_API_SECRET: process.env.BOT_API_SECRET,
 		NEXT_PUBLIC_INVITE_URL: process.env.NEXT_PUBLIC_INVITE_URL
 	},
 	skipValidation: !!process.env.CI || !!process.env.SKIP_ENV_VALIDATION

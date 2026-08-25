@@ -1,22 +1,45 @@
-# Nextjs Files
+# Next.js
 .next
 
-# Docker Files
+# Docker files
 Dockerfile
 docker-compose.yml
 docker-compose.yaml
 .dockerignore
 
-# Git Files
+# Git
 .git
 .github
 .gitignore
 LICENSE
+
+# Documentation
+docs/
 README.md
 
-# Node Modules and lint settings
+# Python scripts
+_scripts/
+.agents/
+
+# Node modules and build artifacts
 node_modules
 .prettierrc
 dist
 logs
+
+# LavaLink jar (downloaded separately)
 Lavalink.jar
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+
+# Environment (secrets)
+.env
+.env.local
+docker.env
+
+# Turbo
+.turbo

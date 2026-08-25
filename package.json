@@ -12,8 +12,13 @@
 		"db:generate": "turbo db:generate",
 		"db:push": "turbo db:push db:generate",
 		"db:studio": "pnpm -F db dev",
-		"dev": "turbo dev",
-		"dev-parallel": "turbo dev --parallel",
+		"dev": "node scripts/dev.mjs",
+		"start:lavalink": "node scripts/start-lavalink.mjs",
+		"start:bot": "node scripts/start-bot.mjs",
+		"start:dashboard": "node scripts/start-dashboard.mjs",
+		"stop": "node scripts/stop.mjs",
+		"logs": "node scripts/logs.mjs",
+		"status": "node scripts/status.mjs",
 		"format": "prettier --write \"**/*.{js,cjs,mjs,ts,tsx,md,json}\" --ignore-path .gitignore",
 		"lint": "turbo lint && manypkg check",
 		"lint:fix": "turbo lint:fix && manypkg fix",
@@ -28,5 +33,8 @@
 		"prettier-plugin-tailwindcss": "^0.8.1",
 		"turbo": "^2.4.0",
 		"typescript": "^5.9.3"
+	},
+	"devDependencies": {
+		"concurrently": "^10.0.5"
 	}
 }

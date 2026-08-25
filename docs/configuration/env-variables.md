@@ -29,6 +29,7 @@ cp .env.example .env
 | `LAVA_PASS` | LavaLink server password | `youshallnotpass` |
 | `LAVA_SECURE` | Use secure WebSocket to LavaLink | `false` |
 | `BOT_API_URL` | Bot live state API (for dashboard) | `http://127.0.0.1:3001` |
+| `BOT_API_SECRET` | Shared secret for dashboard→bot API auth | _(generate a random string)_ |
 
 ## Optional Features
 

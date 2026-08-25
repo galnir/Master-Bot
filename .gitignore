@@ -1,9 +1,10 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
-# Personal
+# Environment (secrets)
 *.pem
 .env
 .env*.local
+docker.env
 
 # Turbo
 .turbo
@@ -11,53 +12,55 @@
 # Testing
 /coverage
 
-# Database
+# Database migrations (generated, not tracked)
 */migrations/*
 
-# Production
+# Build output
 build
 dist
 
-# next.js
+# Next.js
 .next
 out
-
-# Vercel
 .vercel
 
 # Lavalink
 Lavalink.jar
 application.yml
 application.yaml
-plugins/*
+plugins/
 
-# Typescript
+# TypeScript
 *.tsbuildinfo
 
-# Dev utils and Dependencies 
+# Node
 node_modules
-*.vscode
-.DS_Store
-*.bat
 
-# Debug
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Python
+_scripts/.venv/
+_scripts/__pycache__/
+*.pyc
+*.pyo
+
+# Logs
 *.log
-logs
+logs/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# Legacy
-db.sqlite
-db.sqlite-journal
-*/.pnp
-.pnp.js
-logs
-config.json 
-test.js
-json.sqlite
-
-# Miscellaneous
+# Misc
+*.bat
 icon.png
 version.txt

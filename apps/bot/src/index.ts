@@ -12,8 +12,6 @@ import { execSync } from 'child_process';
 import { QueueStore } from './lib/music/classes/QueueStore';
 import Redis from 'ioredis';
 import { startBotApi } from './lib/botApi';
-import { spawn, type ChildProcess } from 'child_process';
-import { resolve } from 'path';
 import { registerLoggingListeners } from './lib/logging/listeners';
 
 ApplicationCommandRegistries.setDefaultBehaviorWhenNotIdentical(
@@ -26,7 +24,8 @@ async function runStartupTasks() {
 		Logger.info('Running Prisma DB push...');
 		execSync('npx prisma db push --skip-generate', {
 			cwd: '../../packages/db',
-			stdio: 'inherit'
+			stdio: 'inherit',
+			windowsHide: true
 		});
 		Logger.info('Prisma DB push completed');
 	} catch (err) {
@@ -188,48 +187,9 @@ client.on('listenerError', (err: any) => {
 	console.log('Client Listener ' + err);
 });
 
-function spawnDashboard(): ChildProcess | null {
-	const dashboardDir = resolve(__dirname, '..', '..', '..', 'apps', 'dashboard');
-	Logger.info(`Starting dashboard from ${dashboardDir}...`);
-	const child = spawn('pnpm', ['dev'], {
-		cwd: dashboardDir,
-		stdio: 'inherit',
-		shell: true,
-		detached: true
-	});
-	child.on('error', (err) => {
-		Logger.error('Dashboard spawn error: ' + err.message);
-	});
-	child.unref();
-	return child;
-}
-
-async function waitForDashboard(timeout = 30000): Promise<boolean> {
-	const start = Date.now();
-	while (Date.now() - start < timeout) {
-		try {
-			const res = await fetch('http://localhost:3000');
-			if (res.ok) return true;
-		} catch {
-			// Not ready yet
-		}
-		await new Promise(r => setTimeout(r, 1000));
-	}
-	return false;
-}
-
 const main = async () => {
 	try {
 		await runStartupTasks();
-
-		// Start the dashboard as a child process
-		spawnDashboard();
-		const dashReady = await waitForDashboard();
-		if (dashReady) {
-			Logger.info('Dashboard is ready');
-		} else {
-			Logger.warn('Dashboard health check timed out — continuing anyway');
-		}
 
 		// Start the live state API so the dashboard can query the bot directly
 		startBotApi(client);

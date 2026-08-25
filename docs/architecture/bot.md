@@ -6,6 +6,31 @@ The bot is built on the **Sapphire framework** (discord.js wrapper).
 
 `apps/bot/src/index.ts` — initializes the Sapphire client, registers listeners, connects to LavaLink.
 
+## Bot API (port 3001)
+
+A modular HTTP API at `apps/bot/src/lib/api/` serves real-time data and owner-only endpoints:
+
+```
+api/
+├── index.ts              # Server setup, route dispatch, owner identification
+├── state.ts              # Shared state (client, owner ID, team members)
+├── middleware/
+│   ├── cors.ts           # CORS headers
+│   └── auth.ts           # Bearer token + owner/team verification
+└── routes/
+    ├── health.ts         # GET /api/bot/health — uptime, memory
+    ├── guilds.ts         # GET /api/bot/guilds — all guilds
+    ├── guild.ts          # GET /api/bot/guild/:id — guild info, player, queue
+    ├── owner.ts          # GET /api/bot/owner — owner ID + team members
+    ├── status.ts         # GET /api/bot/status — full bot status (owner-only)
+    └── logs.ts           # GET /api/bot/logs — log files (owner-only)
+```
+
+**Public endpoints**: `/health`, `/guilds`, `/guild/:id`, `/owner`
+**Owner-only endpoints**: `/status`, `/logs/*` — require `Authorization: Bearer <BOT_API_SECRET>` header + `X-User-Id` header
+
+Owner identification uses Discord `/oauth2/applications/@me` at startup. Supports both single-owner apps (`owner.id`) and team-based apps (`team.owner_user_id` + all members with `*` permissions).
+
 ## Commands
 
 Commands live in `apps/bot/src/commands/{category}/`:

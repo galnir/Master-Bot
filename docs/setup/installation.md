@@ -79,8 +79,9 @@ See [Discord OAuth Setup](discord-oauth.md) for detailed instructions.
 ## 6. Start Everything
 
 ```bash
-# Start LavaLink, Bot, and Dashboard together
-python -m _scripts.start_services --all
+# Start LavaLink, Bot, and Dashboard (3 separate terminals)
+java -jar Lavalink.jar     # Terminal 1
+pnpm dev                   # Terminal 2 (starts bot + dashboard)
 ```
 
 Or start manually in separate terminals:
