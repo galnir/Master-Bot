@@ -113,6 +113,73 @@ export const guildRouter = createTRPCRouter({
 				data: { volume }
 			});
 		}),
+	setAutorole: publicProcedure
+		.input(
+			z.object({
+				guildId: z.string(),
+				autorole: z.string().nullable()
+			})
+		)
+		.mutation(async ({ ctx, input }) => {
+			const { guildId, autorole } = input;
+
+			await ctx.prisma.guild.update({
+				where: { id: guildId },
+				data: { autorole }
+			});
+		}),
+	setLogChannel: publicProcedure
+		.input(
+			z.object({
+				guildId: z.string(),
+				logChannel: z.string().nullable()
+			})
+		)
+		.mutation(async ({ ctx, input }) => {
+			const { guildId, logChannel } = input;
+
+			await ctx.prisma.guild.update({
+				where: { id: guildId },
+				data: { logChannel }
+			});
+		}),
+	setLoggingEnabled: publicProcedure
+		.input(
+			z.object({
+				guildId: z.string(),
+				enabled: z.boolean()
+			})
+		)
+		.mutation(async ({ ctx, input }) => {
+			const { guildId, enabled } = input;
+
+			await ctx.prisma.guild.update({
+				where: { id: guildId },
+				data: { loggingEnabled: enabled }
+			});
+		}),
+	getLogging: publicProcedure
+		.input(
+			z.object({
+				guildId: z.string()
+			})
+		)
+		.query(async ({ ctx, input }) => {
+			const { guildId } = input;
+
+			const guild = await ctx.prisma.guild.findUnique({
+				where: { id: guildId },
+				select: {
+					logChannel: true,
+					loggingEnabled: true
+				}
+			});
+
+			return {
+				logChannel: guild?.logChannel || null,
+				enabled: guild?.loggingEnabled || false
+			};
+		}),
 	getRoles: publicProcedure
 		.input(
 			z.object({

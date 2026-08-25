@@ -9,7 +9,7 @@ export const env = createEnv({
 	clientPrefix: 'PUBLIC_',
 	server: {
 		DISCORD_TOKEN: z.string(),
-		GIPHY_API: z.string().optional(),
+		KLIPY_API: z.string().optional(),
 		IGDB_CLIENT_ID: z.string().optional(),
 		IGDB_CLIENT_SECRET: z.string().optional(),
 		// Redis

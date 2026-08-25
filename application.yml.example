@@ -1,3 +1,6 @@
+# LavaLink 4.2.2 Configuration
+# See docs/setup/lavalink.md for full configuration guide
+
 server:
   port: 2333
   address: 0.0.0.0
@@ -5,6 +8,8 @@ server:
 lavalink:
   plugins:
     - dependency: "dev.lavalink.youtube:youtube-plugin:1.18.2"
+      snapshot: false
+    - dependency: "com.github.topi314.lavasrc:lavasrc-plugin:4.8.3"
       snapshot: false
   server:
     password: "youshallnotpass"
@@ -40,6 +45,23 @@ plugins:
       - ANDROID_VR
       - WEB
       - WEBEMBEDDED
+  lavasrc:
+    providers:
+      - "ytsearch:\"%ISRC%\""   # Match by ISRC code first (most accurate)
+      - "ytsearch:%QUERY%"       # Fallback to YouTube name search
+    sources:
+      spotify: true
+    spotify:
+      # Get credentials from https://developer.spotify.com/dashboard
+      # These are read from environment variables when starting LavaLink:
+      #   SPOTIFY_CLIENT_ID=xxx SPOTIFY_CLIENT_SECRET=xxx java -jar Lavalink.jar
+      # Or hardcode them here (NOT recommended for public repos)
+      clientId: "${SPOTIFY_CLIENT_ID}"
+      clientSecret: "${SPOTIFY_CLIENT_SECRET}"
+      countryCode: "US"
+      playlistLoadLimit: 6    # 6 pages x 100 tracks = 600 tracks max
+      albumLoadLimit: 6       # 6 pages x 50 tracks = 300 tracks max
+      resolveArtistsInSearch: true
 
 logging:
   level:

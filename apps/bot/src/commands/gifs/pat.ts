@@ -1,5 +1,6 @@
 import { ApplyOptions } from '@sapphire/decorators';
 import { Command } from '@sapphire/framework';
+import { searchGifs } from '../../lib/klipy';
 
 @ApplyOptions<Command.Options>({
 	name: 'pat',
@@ -17,18 +18,15 @@ export class PatCommand extends Command {
 		interaction: Command.ChatInputCommandInteraction
 	) {
 		try {
-			const response = await fetch('https://nekos.best/api/v2/pat', {
-				headers: { 'User-Agent': 'MasterBot (https://github.com/galnir/Master-Bot)' }
-			});
-			const json = await response.json();
-			if (!json.results || json.results.length === 0)
-				return await interaction.reply({
-					content: 'Something went wrong! Please try again later.'
+			const url = await searchGifs('pat anime');
+			if (!url) {
+				return interaction.reply({
+					content: 'GIF feature is not configured. Please contact an admin.'
 				});
-
-			return await interaction.reply({ content: json.results[0].url });
-		} catch (e) {
-			return await interaction.reply({
+			}
+			return interaction.reply({ content: url });
+		} catch {
+			return interaction.reply({
 				content: 'Something went wrong! Please try again later.'
 			});
 		}

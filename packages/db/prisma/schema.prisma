@@ -85,32 +85,48 @@ model Playlist {
     songs     Song[]
 }
 
-model Guild {
-    id                    String        @id
-    name                  String
-    added                 DateTime      @default(now())
-    volume                Int           @default(100)
-    notifyList            String[]
-    ownerId               String
-    owner                 User          @relation(fields: [ownerId], references: [discordId])
-    // Settings
-    disabledCommands      String[]      @map("disabled_commands")
-    logChannel            String?       @map("log_channel")
-    welcomeMessageChannel String?       @map("welcome_message_channel")
-    welcomeMessage        String?       @map("welcome_message")
-    welcomeMessageEnabled Boolean       @default(false) @map("welcome_message_enabled")
-    // Temp Channels
-    hub                   String?
-    hubChannel            String?       @map("hub_channel") // The channel that users enter to get redirected
-    tempChannels          TempChannel[]
-}
+	model Guild {
+		id                    String        @id
+		name                  String
+		added                 DateTime      @default(now())
+		volume                Int           @default(100)
+		notifyList            String[]
+		ownerId               String
+		owner                 User          @relation(fields: [ownerId], references: [discordId])
+		// Settings
+		disabledCommands      String[]      @map("disabled_commands")
+		logChannel            String?       @map("log_channel")
+		loggingEnabled        Boolean       @default(false) @map("logging_enabled")
+		autorole              String?
+		welcomeMessageChannel String?       @map("welcome_message_channel")
+		welcomeMessage        String?       @map("welcome_message")
+		welcomeMessageEnabled Boolean       @default(false) @map("welcome_message_enabled")
+		// Moderation
+		warns                 Warn[]
+		// Temp Channels
+		hub                   String?
+		hubChannel            String?       @map("hub_channel") // The channel that users enter to get redirected
+		tempChannels          TempChannel[]
+	}
 
-model TempChannel {
-    id      String @id
-    guildId String
-    guild   Guild  @relation(fields: [guildId], references: [id])
-    ownerId String @unique
-}
+	model TempChannel {
+		id      String @id
+		guildId String
+		guild   Guild  @relation(fields: [guildId], references: [id])
+		ownerId String @unique
+	}
+
+	model Warn {
+		id        Int      @id @default(autoincrement())
+		guildId   String
+		userId    String
+		moderator String
+		reason    String
+		createdAt DateTime @default(now())
+		guild     Guild    @relation(fields: [guildId], references: [id], onDelete: Cascade)
+
+		@@index([guildId, userId])
+	}
 
 model TwitchNotify {
     twitchId   String   @id

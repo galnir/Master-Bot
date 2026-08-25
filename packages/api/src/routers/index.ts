@@ -9,6 +9,7 @@ import { reminderRouter } from './reminder';
 import { songRouter } from './song';
 import { twitchRouter } from './twitch';
 import { userRouter } from './user';
+import { warnRouter } from './warn';
 import { welcomeRouter } from './welcome';
 
 /**
@@ -29,7 +30,8 @@ export const appRouter = createTRPCRouter({
 	welcome: welcomeRouter,
 	command: commandRouter,
 	hub: hubRouter,
-	reminder: reminderRouter
+	reminder: reminderRouter,
+	warn: warnRouter
 });
 
 export type AppRouter = typeof appRouter;

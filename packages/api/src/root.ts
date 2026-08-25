@@ -8,6 +8,7 @@ import { reminderRouter } from './routers/reminder';
 import { songRouter } from './routers/song';
 import { twitchRouter } from './routers/twitch';
 import { userRouter } from './routers/user';
+import { warnRouter } from './routers/warn';
 import { welcomeRouter } from './routers/welcome';
 import { createTRPCRouter } from './trpc';
 
@@ -22,7 +23,8 @@ export const appRouter = createTRPCRouter({
 	welcome: welcomeRouter,
 	command: commandRouter,
 	hub: hubRouter,
-	reminder: reminderRouter
+	reminder: reminderRouter,
+	warn: warnRouter
 });
 
 // export type definition of API

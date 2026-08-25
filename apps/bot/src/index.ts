@@ -14,6 +14,7 @@ import Redis from 'ioredis';
 import { startBotApi } from './lib/botApi';
 import { spawn, type ChildProcess } from 'child_process';
 import { resolve } from 'path';
+import { registerLoggingListeners } from './lib/logging/listeners';
 
 ApplicationCommandRegistries.setDefaultBehaviorWhenNotIdentical(
 	RegisterBehavior.VerboseOverwrite
@@ -41,6 +42,9 @@ const redis = new Redis({
 });
 
 const client = new ExtendedClient() as any;
+
+// Register logging listeners
+registerLoggingListeners(client);
 
 // Set up the Redis queue store for lavalink-client
 const queueStore = new QueueStore(redis);

@@ -2,6 +2,16 @@ import { container } from '@sapphire/framework';
 import { Song } from './classes/Song';
 import type { User } from 'discord.js';
 
+const SPOTIFY_URL_REGEX = /open\.spotify\.com\/(track|album|playlist|artist)\//;
+const SPOTIFY_URI_REGEX = /^spotify:(track|album|playlist|artist):/;
+const SPOTIFY_SEARCH_PREFIX = /^(spsearch|sprec):/;
+
+function isSpotifyQuery(query: string): boolean {
+	return SPOTIFY_URL_REGEX.test(query)
+		|| SPOTIFY_URI_REGEX.test(query)
+		|| SPOTIFY_SEARCH_PREFIX.test(query);
+}
+
 export default async function searchSong(
 	query: string,
 	user: User
@@ -34,10 +44,13 @@ export async function searchSongWithSource(
 			return [displayMessage, tracks];
 		}
 
-		const result = await node.search(
-			{ query, source: source as any },
-			user
-		);
+		// Spotify URLs/URIs are handled natively by LavaSrc plugin — pass without source
+		const isSpotify = isSpotifyQuery(query);
+		const searchOptions = isSpotify
+			? { query }
+			: { query, source: source as any };
+
+		const result = await node.search(searchOptions, user);
 
 		if (!result || !result.tracks || result.tracks.length === 0) {
 			displayMessage = ":x: Couldn't find what you were looking for :(";

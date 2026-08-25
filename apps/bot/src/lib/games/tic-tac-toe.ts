@@ -9,7 +9,7 @@ import {
 	ChatInputCommandInteraction,
 	Colors
 } from 'discord.js';
-import { playersInGame } from '../../commands/other/games';
+import { playersInGame } from '../../commands/fun/games';
 import Logger from '../logger';
 
 export class TicTacToeGame {

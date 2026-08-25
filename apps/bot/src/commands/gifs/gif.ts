@@ -1,6 +1,6 @@
 import { ApplyOptions } from '@sapphire/decorators';
 import { Command } from '@sapphire/framework';
-import { env } from '../../env';
+import { trendingGifs } from '../../lib/klipy';
 
 @ApplyOptions<Command.Options>({
 	name: 'gif',
@@ -18,26 +18,15 @@ export class GifCommand extends Command {
 		interaction: Command.ChatInputCommandInteraction
 	) {
 		try {
-			if (!env.GIPHY_API)
-				return await interaction.reply({
+			const url = await trendingGifs();
+			if (!url) {
+				return interaction.reply({
 					content: 'GIF feature is not configured. Please contact an admin.'
 				});
-
-			const response = await fetch(
-				`https://api.giphy.com/v1/gifs/random?api_key=${env.GIPHY_API}&rating=g`
-			);
-			const json = await response.json();
-
-			if (!json.data || !json.data.images)
-				return await interaction.reply({
-					content: 'Something went wrong! Please try again later.'
-				});
-
-			return await interaction.reply({
-				content: json.data.images.original.url
-			});
-		} catch (e) {
-			return await interaction.reply({
+			}
+			return interaction.reply({ content: url });
+		} catch {
+			return interaction.reply({
 				content: 'Something went wrong! Please try again later.'
 			});
 		}
