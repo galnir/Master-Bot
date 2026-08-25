@@ -25,9 +25,6 @@ pnpm install
 cp .env.example .env
 cp application.yml.example Lavalink/application.yml
 # Edit .env with your tokens
-
-# Start everything (LavaLink + Bot + Dashboard)
-python -m _scripts.start_services --all
 ```
 
 ## Documentation
