@@ -106,7 +106,7 @@ See [Contributing Guide](docs/contributing.md) for development setup.
 
 [ModoSN](https://github.com/ModoSN) — 'resolve-ip', 'rps', '8ball', 'bored', 'trump', 'advice', 'kanye', 'urban dictionary' commands and visual updates
 
-[PhantomNimbi](https://github.com/PhantomNimbi) — GIF migration (GIPHY/Nekos.best → Klipy), LavaLink v4 migration, full dependency update, dashboard rewrite, bot-dashboard integration, command reorganization
+[PhantomNimbi](https://github.com/PhantomNimbi) — GIF migration, LavaLink v4 migration, full dependency update, dashboard rewrite, bot-dashboard integration, command reorganization
 
 [Natemo6348](https://github.com/Natemo6348) — 'mute', 'unmute'
 
