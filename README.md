@@ -27,8 +27,9 @@ cp application.yml.example Lavalink/application.yml
 # Edit .env with your tokens
 
 # Start everything (LavaLink + Bot + Dashboard)
-# Terminal 1: java -jar Lavalink.jar
-# Terminal 2: pnpm dev
+pnpm start:lavalink
+pnpm start:bot
+pnpm start:dashboard
 ```
 
 ## Documentation
