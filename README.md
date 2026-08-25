@@ -70,89 +70,19 @@ Master-Bot/
 
 ## Commands
 
-### Music (24 commands)
+| Category | Commands | Key Commands |
+|----------|----------|--------------|
+| **Music** | 24 | `/play`, `/queue`, `/skip`, `/search`, `/spotify`, `/bassboost`, `/nightcore` |
+| **Moderation** | 8 | `/kick`, `/ban`, `/mute`, `/warn`, `/purge`, `/slowmode` |
+| **Info** | 6 | `/serverinfo`, `/userinfo`, `/roleinfo`, `/avatar`, `/ping`, `/stats` |
+| **Administration** | 3 | `/autorole`, `/enable-command`, `/disable-command` |
+| **Logging** | 2 | `/setlogchannel`, `/toggle-logs` |
+| **Fun** | 17 | `/connect4`, `/tictactoe`, `/trivia`, `/rps`, `/coinflip` |
+| **GIFs** | 12 | `/gif`, `/anime`, `/cat`, `/doggo`, `/hug`, `/pat`, `/waifu` |
+| **Twitch** | 4 | `/add-twitch-channel`, `/remove-twitch-channel`, `/game` |
+| **Other** | 1 | `/help` (interactive) |
 
-| Command | Description |
-|---------|-------------|
-| `/play` | Play any song or playlist (YouTube, Spotify, SoundCloud) |
-| `/playnow` | Force play immediately (skips queue) |
-| `/pause`, `/resume` | Pause/resume playback |
-| `/skip`, `/previous` | Skip or go back |
-| `/stop`, `/disconnect` | Stop and clear queue |
-| `/queue` | Show current queue |
-| `/remove`, `/clear` | Manage queue |
-| `/shuffle`, `/loop` | Shuffle and loop modes |
-| `/move` | Reorder queue |
-| `/nowplaying` | Current track info |
-| `/lyrics` | Get song lyrics (Genius) |
-| `/search`, `/spotify`, `/soundcloud` | Search with preview |
-| `/bassboost`, `/nightcore`, `/vaporwave`, `/8d`, `/slowed`, `/resetfilters` | Audio filters |
-
-### Info (6 commands)
-
-| Command | Description |
-|---------|-------------|
-| `/serverinfo` | Server information |
-| `/userinfo` | User information |
-| `/roleinfo` | Role information |
-| `/avatar` | User avatar |
-| `/stats` | Bot statistics |
-| `/ping` | Latency check |
-
-### Moderation (8 commands)
-
-| Command | Description |
-|---------|-------------|
-| `/kick` | Kick a member |
-| `/ban`, `/unban` | Ban/unban a member |
-| `/mute`, `/unmute` | Timeout a member |
-| `/warn` | Warn a user (recorded) |
-| `/purge` | Bulk delete messages |
-| `/slowmode` | Set channel slowmode |
-
-### Administration (3 commands)
-
-| Command | Description |
-|---------|-------------|
-| `/autorole` | Auto-assign role to new members |
-| `/enable-command`, `/disable-command` | Toggle commands per server |
-
-### Logging (2 commands)
-
-| Command | Description |
-|---------|-------------|
-| `/setlogchannel` | Set log output channel |
-| `/toggle-logs` | Enable/disable logging |
-
-### Fun (17 commands)
-
-| Command | Description |
-|---------|-------------|
-| `/connect4`, `/tictactoe` | Interactive games |
-| `/trivia`, `/trivia set-points`, `/trivia stop`, `/trivia leaderboards` | Trivia system |
-| `/rps`, `/coinflip`, `/dice` | Quick games |
-
-### GIFs (12 commands)
-
-All powered by [Klipy API](https://klipy.com) — requires `KLIPY_API` key.
-
-| Command | Description |
-|---------|-------------|
-| `/gif` | Random trending GIF |
-| `/anime`, `/jojo`, `/gintama` | Anime GIFs |
-| `/cat`, `/doggo` | Animal GIFs |
-| `/hug`, `/pat`, `/slap`, `/baka` | Reaction GIFs |
-| `/amongus` | Among Us GIF |
-| `/waifu` | Random waifu image (waifu.im) |
-
-### Twitch (4 commands)
-
-| Command | Description |
-|---------|-------------|
-| `/add-twitch-channel` | Add stream alert |
-| `/remove-twitch-channel` | Remove stream alert |
-| `/twitch-alerts` | Enable/disable alerts |
-| `/game` | Search game info (IGDB) |
+See [docs/commands/](docs/commands/index.md) for full command details and usage.
 
 ## API Keys
 
