@@ -40,6 +40,7 @@ cp .env.example .env
 | `KLIPY_API` | Klipy API key for GIFs | `/gif`, `/anime`, `/cat`, etc. |
 | `GENIUS_API` | Genius API key for lyrics | `/lyrics` command |
 | `NEWS_API` | NewsAPI key for world news | `/world-news` command |
+| `YOUTUBE_API_KEY` | YouTube Data API key | Optional YouTube search support |
 | `TWITCH_CLIENT_ID` | Twitch app client ID | Stream alerts, IGDB search |
 | `TWITCH_CLIENT_SECRET` | Twitch app client secret | Stream alerts |
 | `IGDB_CLIENT_ID` | IGDB API client ID (uses Twitch) | `/game` command |

@@ -16,7 +16,8 @@ export default async function searchSong(
 	query: string,
 	user: User
 ): Promise<[string, Song[]]> {
-	return searchSongWithSource(query, user, 'scsearch');
+	const defaultSource = (process.env.YOUTUBE_API_KEY || process.env.YOUTUBE_API) ? 'ytsearch' : 'scsearch';
+	return searchSongWithSource(query, user, defaultSource);
 }
 
 export async function searchSongWithSource(
