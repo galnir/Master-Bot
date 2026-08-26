@@ -55,9 +55,7 @@ cp .env.example .env
 
 ## Environment Mode
 
-| Variable | Description | Values |
-|----------|-------------|--------|
-| `NODE_ENV` | Runtime environment | `development`, `production`, `test` |
+`NODE_ENV` (`development`, `production`, `test`) is set dynamically by launcher scripts (`dev.mjs`, `start_services.py`) and is intentionally omitted from `.env` / `.env.example`.
 
 ## CORS (Dashboard API)
 
