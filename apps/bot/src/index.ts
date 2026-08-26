@@ -14,12 +14,15 @@ import { Song } from './lib/music/classes/Song';
 import Redis from 'ioredis';
 import { startBotApi } from './lib/botApi';
 import { registerLoggingListeners } from './lib/logging/listeners';
+import { ensureAllRequiredServices } from './lib/services';
 
 ApplicationCommandRegistries.setDefaultBehaviorWhenNotIdentical(
 	RegisterBehavior.VerboseOverwrite
 );
 
 async function runStartupTasks() {
+	// Verify and launch required local services if needed
+	await ensureAllRequiredServices();
 	// Auto DB push
 	try {
 		Logger.info('Running Prisma DB push...');
