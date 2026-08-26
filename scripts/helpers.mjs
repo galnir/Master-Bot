@@ -45,17 +45,7 @@ function javaBinary() {
   if (ENV.JAVA_HOME) {
     return join(ENV.JAVA_HOME, 'bin', IS_WIN ? 'java.exe' : 'java');
   }
-  // Try platform-specific fallbacks
-  if (IS_WIN) {
-    const adoptium = 'C:\\Program Files\\Eclipse Adoptium';
-    if (existsSync(adoptium)) {
-      const dirs = readdirSync(adoptium);
-      const jdk = dirs.find((d) => d.startsWith('jdk-'));
-      if (jdk) return join(adoptium, jdk, 'bin', 'java.exe');
-    }
-    return 'java.exe';
-  }
-  return 'java';
+  return IS_WIN ? 'java.exe' : 'java';
 }
 
 // Tool binary paths — these are Node.js scripts with #!/usr/bin/env node shebangs.

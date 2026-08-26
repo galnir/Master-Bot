@@ -8,7 +8,7 @@ import { GuildMember } from 'discord.js';
 
 @ApplyOptions<CommandOptions>({
 	name: 'play',
-	description: 'Play any song or playlist from YouTube, Spotify and more!',
+	description: 'Play any song or playlist from SoundCloud, Spotify and more!',
 	preconditions: [
 		'GuildOnly',
 		'isCommandDisabled',

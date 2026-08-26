@@ -84,7 +84,7 @@ export class ExtendedClient extends SapphireClient {
 			},
 			playerOptions: {
 				applyVolumeAsFilter: false,
-				defaultSearchPlatform: 'ytmsearch',
+				defaultSearchPlatform: 'scsearch',
 				volumeDecrementer: 0.75,
 				onDisconnect: {
 					autoReconnect: true,

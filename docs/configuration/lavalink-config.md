@@ -71,8 +71,8 @@ plugins:
 plugins:
   lavasrc:
     providers:
-      - "ytsearch:\"%ISRC%\""     # Match by ISRC code (most accurate)
-      - "ytsearch:%QUERY%"         # Fallback to YouTube name search
+      - "scsearch:\"%ISRC%\""     # Match by ISRC code on SoundCloud
+      - "scsearch:%QUERY%"         # Fallback to SoundCloud name search
     sources:
       spotify: true
     spotify:

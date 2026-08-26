@@ -16,7 +16,7 @@ export default async function searchSong(
 	query: string,
 	user: User
 ): Promise<[string, Song[]]> {
-	return searchSongWithSource(query, user, 'ytmsearch');
+	return searchSongWithSource(query, user, 'scsearch');
 }
 
 export async function searchSongWithSource(
