@@ -56,12 +56,7 @@ Or hardcode them directly in `application.yml` (not recommended for public repos
 ## 3. Start LavaLink
 
 ```bash
-# Windows (set JAVA_HOME if needed)
-set JAVA_HOME=C:\Program Files\Eclipse Adoptium\jdk-17.0.20.8-hotspot
-java -jar Lavalink.jar
-
-# Linux / macOS
-export JAVA_HOME=/usr/lib/jvm/temurin-17-jdk
+# Set JAVA_HOME to your JDK 17 installation directory if needed
 java -jar Lavalink.jar
 ```
 

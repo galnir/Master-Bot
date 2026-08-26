@@ -48,15 +48,14 @@ Music commands — play, queue, search, filters, and Spotify support.
 
 | Command | Description | Permission |
 |---------|-------------|------------|
-| `/search` | Search YouTube with preview | — |
+| `/search` | Search SoundCloud with preview | — |
 | `/spotify` | Search Spotify directly | — |
 | `/soundcloud` | Search SoundCloud | — |
 
 ## Supported Sources
 
-- **YouTube** — via youtube-plugin 1.18.2
+- **SoundCloud** — default search engine (`scsearch`) & track resolver
 - **Spotify** — via LavaSrc plugin (URLs, URIs, search)
-- **SoundCloud** — built-in
 - **Bandcamp, Vimeo, Nico** — built-in
 - **HTTP URLs** — direct audio file links
 
@@ -70,4 +69,4 @@ Play Spotify tracks, albums, and playlists via LavaSrc plugin:
 /play spsearch:never gonna give you up
 ```
 
-LavaSrc resolves Spotify metadata to YouTube for audio playback.
+LavaSrc resolves Spotify metadata to SoundCloud (`scsearch:`) for reliable audio playback without video login restrictions.

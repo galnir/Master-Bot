@@ -62,7 +62,7 @@ Master-Bot/
 
 ### Key Features
 
-- **Music System** — LavaLink 4.2.2 + lavalink-client v2.10.4 with YouTube, Spotify, SoundCloud, Bandcamp
+- **Music System** — LavaLink 4.2.2 + lavalink-client v2.10.4 with SoundCloud (default), Spotify, Bandcamp
 - **Dashboard** — Next.js 15 with server settings, command management, live queue, welcome editor
 - **Bot-Dashboard Integration** — Live state API on port 3001 for real-time player data
 - **Queue Persistence** — Music queue survives bot restarts via Redis
@@ -77,9 +77,8 @@ Master-Bot/
 | **Info** | `/serverinfo`, `/userinfo`, `/roleinfo`, `/avatar`, `/stats`, `/ping` |
 | **Fun** | `/connect4`, `/tictactoe`, `/trivia`, `/trivia set-points`, `/trivia stop`, `/trivia leaderboards`, `/rps`, `/coinflip`, `/dice` |
 | **GIFs** | `/gif`, `/anime`, `/amongus`, `/cat`, `/doggo`, `/jojo`, `/gintama`, `/baka`, `/hug`, `/pat`, `/slap`, `/waifu` |
-| **Twitch** | `/add-twitch-channel`, `/remove-twitch-channel`, `/twitch-alerts`, `/game` |
-| **Administration** | `/autorole`, `/enable-command`, `/disable-command` |
-| **Logging** | `/setlogchannel`, `/toggle-logs` |
+| **Twitch** | `/game`, `/set twitch` |
+| **Administration** | `/set` (unified server settings: volume, autorole, logchannel, logging, command toggle, twitch alerts) |
 | **Other** | `/help` |
 
 See [docs/commands/](docs/commands/index.md) for full command details and usage.
