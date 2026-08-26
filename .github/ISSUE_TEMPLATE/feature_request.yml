@@ -1,0 +1,61 @@
+name: Feature Request
+description: Propose a new feature, enhancement, or capability
+title: "[Feature]: "
+labels: ["enhancement"]
+assignees: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Have an idea for a new feature or improvement? Fill out the form below!
+  - type: dropdown
+    id: repository
+    attributes:
+      label: Target Repository
+      description: Select the repository for this feature request
+      options:
+        - Master-Bot
+        - Theme-Toolkit
+        - ImageMagick-Studio
+        - Windhawk-Themes
+        - windhawk
+        - Workspace / Infrastructure
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement
+      description: Is your feature request related to a problem or friction point?
+      placeholder: I am frustrated when...
+    validations:
+      required: true
+  - type: textarea
+    id: proposed_solution
+    attributes:
+      label: Proposed Solution
+      description: Describe the solution or feature you would like implemented.
+      placeholder: Describe how it should work...
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternative Approaches
+      description: Describe any alternative solutions or workarounds you've considered.
+    validations:
+      required: false
+  - type: textarea
+    id: additional_context
+    attributes:
+      label: Additional Context
+      description: Add any mockups, screenshots, code snippets, or reference links.
+    validations:
+      required: false
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Submission Checklist
+      options:
+        - label: I have checked existing issues/discussions to ensure this feature hasn't already been requested.
+          required: true

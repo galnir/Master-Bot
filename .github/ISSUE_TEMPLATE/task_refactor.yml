@@ -1,0 +1,54 @@
+name: Code Cleanup & Refactor Task
+description: Track technical debt, refactoring, performance optimization, or code cleanup
+title: "[Refactor]: "
+labels: ["refactor", "tech-debt"]
+assignees: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this template for code cleanup, structural refactoring, performance work, or maintenance tasks.
+  - type: dropdown
+    id: repository
+    attributes:
+      label: Target Repository
+      description: Select the target repository
+      options:
+        - Master-Bot
+        - Theme-Toolkit
+        - ImageMagick-Studio
+        - Windhawk-Themes
+        - windhawk
+        - Workspace / Infrastructure
+    validations:
+      required: true
+  - type: input
+    id: component
+    attributes:
+      label: Target Component / Module
+      description: Which package, module, or service is being refactored? (e.g. apps/bot/src/trpc.ts)
+      placeholder: packages/api/src/routers/guild.ts
+    validations:
+      required: true
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Motivation & Technical Debt
+      description: Explain why this refactor is needed (e.g. performance bottleneck, code duplication, architectural smell).
+    validations:
+      required: true
+  - type: textarea
+    id: implementation_plan
+    attributes:
+      label: Proposed Implementation Strategy
+      description: Outline the steps, new patterns, or structural changes to be made.
+      render: markdown
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: Verification & Testing Plan
+      description: How will you verify that existing functionality remains intact? (unit tests, build checks, manual flows).
+    validations:
+      required: true

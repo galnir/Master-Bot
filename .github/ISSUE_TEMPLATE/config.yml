@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Master-Bot Documentation
+    url: https://github.com/PhantomNimbi/Master-Bot#readme
+    about: Read our documentation before filing an issue.
+  - name: Antigravity Agent & Rule Specs
+    url: https://github.com/PhantomNimbi/Master-Bot
+    about: Review workspace rules, Python CLI infrastructure, and agent skill guides.

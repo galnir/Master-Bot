@@ -1,0 +1,54 @@
+name: Security Vulnerability
+description: Report a security issue or dependency vulnerability
+title: "[Security]: "
+labels: ["security"]
+assignees: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Report security vulnerabilities or dependency risks responsibly.
+  - type: dropdown
+    id: repository
+    attributes:
+      label: Target Repository
+      description: Select the affected repository
+      options:
+        - Master-Bot
+        - Theme-Toolkit
+        - ImageMagick-Studio
+        - Windhawk-Themes
+        - windhawk
+        - Workspace / Infrastructure
+    validations:
+      required: true
+  - type: input
+    id: vulnerability_type
+    attributes:
+      label: Vulnerability Type
+      description: e.g., Remote Code Execution, Privilege Escalation, Token Exposure, Command Injection, Outdated Dependency
+      placeholder: Command Injection / Token Exposure
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Vulnerability Details & Impact
+      description: Provide a technical explanation of the vulnerability and its potential impact.
+    validations:
+      required: true
+  - type: textarea
+    id: proof_of_concept
+    attributes:
+      label: Proof of Concept / Reproduction
+      description: Provide safe reproduction steps or minimal code snippets demonstrating the flaw.
+      render: markdown
+    validations:
+      required: false
+  - type: textarea
+    id: mitigation
+    attributes:
+      label: Recommended Remediation / Patch
+      description: Provide suggestions for fixing the issue.
+    validations:
+      required: false

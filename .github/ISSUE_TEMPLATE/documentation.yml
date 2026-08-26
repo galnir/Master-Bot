@@ -1,0 +1,54 @@
+name: Documentation Update
+description: Report documentation gaps, broken links, or suggest guide improvements
+title: "[Docs]: "
+labels: ["documentation"]
+assignees: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Help us keep our documentation accurate and up to date!
+  - type: dropdown
+    id: repository
+    attributes:
+      label: Target Repository
+      description: Select the repository whose documentation needs updating
+      options:
+        - Master-Bot
+        - Theme-Toolkit
+        - ImageMagick-Studio
+        - Windhawk-Themes
+        - windhawk
+        - Workspace / Infrastructure
+    validations:
+      required: true
+  - type: input
+    id: doc_location
+    attributes:
+      label: Document Path or URL
+      description: Which file or section needs changes? (e.g. docs/configuration/env-variables.md)
+      placeholder: docs/architecture/bot.md
+    validations:
+      required: true
+  - type: textarea
+    id: issue_description
+    attributes:
+      label: Issue Description
+      description: What is inaccurate, missing, or unclear in the current documentation?
+    validations:
+      required: true
+  - type: textarea
+    id: proposed_changes
+    attributes:
+      label: Proposed Content Changes
+      description: Provide the revised text, example snippet, or missing documentation content.
+      render: markdown
+    validations:
+      required: false
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Submission Checklist
+      options:
+        - label: I have verified the accurate information against current codebase behavior.
+          required: true
