@@ -4,6 +4,17 @@ import { existsSync } from 'fs';
 import { join, resolve } from 'path';
 import Logger from './logger';
 
+export function isLocalHost(host: string): boolean {
+	const normalized = (host || '').trim().toLowerCase();
+	return (
+		normalized === '127.0.0.1' ||
+		normalized === 'localhost' ||
+		normalized === '::1' ||
+		normalized === '0.0.0.0' ||
+		normalized === 'localhost.localdomain'
+	);
+}
+
 export async function isPortOpen(host: string, port: number, timeout = 1500): Promise<boolean> {
 	return new Promise((resolve) => {
 		const socket = new net.Socket();
@@ -62,6 +73,11 @@ export function findRedisExecutable(): string {
 }
 
 export async function ensureRedisRunning(): Promise<boolean> {
+	if (process.env.REDIS_EXTERNAL === 'true') {
+		Logger.info('REDIS_EXTERNAL=true set — skipping local Redis auto-launch check');
+		return true;
+	}
+
 	const host = process.env.REDIS_HOST || '127.0.0.1';
 	const port = Number.parseInt(process.env.REDIS_PORT!) || 6379;
 
@@ -71,13 +87,12 @@ export async function ensureRedisRunning(): Promise<boolean> {
 		return true;
 	}
 
-	const isLocal = host === '127.0.0.1' || host === 'localhost' || host === '::1';
-	if (!isLocal) {
-		Logger.warn(`Redis server on remote host ${host}:${port} is offline`);
+	if (!isLocalHost(host)) {
+		Logger.warn(`Redis server on remote host ${host}:${port} is offline — skipping local process spawn`);
 		return false;
 	}
 
-	Logger.warn(`Redis server is not running on ${host}:${port}. Attempting to start local Redis server...`);
+	Logger.warn(`Redis server is offline on local host ${host}:${port}. Spawning local Redis process...`);
 
 	const redisBin = findRedisExecutable();
 	try {
@@ -98,17 +113,17 @@ export async function ensureRedisRunning(): Promise<boolean> {
 		return true;
 	}
 
-	Logger.error(`Could not start Redis server on ${host}:${port}. Please ensure Redis is installed.`);
+	Logger.error(`Could not start Redis server on ${host}:${port}. Please ensure Redis is installed and running.`);
 	return false;
 }
 
 export async function ensureLavaLinkRunning(): Promise<boolean> {
 	if (process.env.LAVALINK_EXTERNAL === 'true') {
-		Logger.info('LavaLink external flag set — skipping local launch check');
+		Logger.info('LAVALINK_EXTERNAL=true set — skipping local LavaLink auto-launch check');
 		return true;
 	}
 
-	const host = '127.0.0.1';
+	const host = process.env.LAVA_HOST || '127.0.0.1';
 	const port = Number.parseInt(process.env.LAVA_PORT!) || 2333;
 
 	const open = await isPortOpen(host, port);
@@ -117,7 +132,12 @@ export async function ensureLavaLinkRunning(): Promise<boolean> {
 		return true;
 	}
 
-	Logger.warn(`LavaLink server is not running on ${host}:${port}. Attempting to start local LavaLink process...`);
+	if (!isLocalHost(host)) {
+		Logger.warn(`LavaLink server on remote host ${host}:${port} is offline — skipping local process spawn`);
+		return false;
+	}
+
+	Logger.warn(`LavaLink server is offline on local host ${host}:${port}. Spawning local LavaLink process...`);
 
 	const candidates = [
 		resolve(process.cwd(), 'Lavalink.jar'),
@@ -158,6 +178,11 @@ export async function ensureLavaLinkRunning(): Promise<boolean> {
 }
 
 export async function ensurePostgresRunning(): Promise<boolean> {
+	if (process.env.POSTGRES_EXTERNAL === 'true') {
+		Logger.info('POSTGRES_EXTERNAL=true set — skipping local PostgreSQL auto-launch check');
+		return true;
+	}
+
 	let host = '127.0.0.1';
 	let port = 5432;
 
@@ -177,13 +202,12 @@ export async function ensurePostgresRunning(): Promise<boolean> {
 		return true;
 	}
 
-	const isLocal = host === '127.0.0.1' || host === 'localhost' || host === '::1';
-	if (!isLocal) {
-		Logger.warn(`PostgreSQL server on remote host ${host}:${port} is offline`);
+	if (!isLocalHost(host)) {
+		Logger.warn(`PostgreSQL server on remote host ${host}:${port} is offline — skipping local service start`);
 		return false;
 	}
 
-	Logger.warn(`PostgreSQL server is not running on ${host}:${port}. Attempting to start local PostgreSQL service...`);
+	Logger.warn(`PostgreSQL server is offline on local host ${host}:${port}. Attempting to start local PostgreSQL service...`);
 
 	try {
 		if (process.platform === 'win32') {
@@ -214,7 +238,7 @@ export async function ensurePostgresRunning(): Promise<boolean> {
 }
 
 export async function ensureAllRequiredServices(): Promise<void> {
-	Logger.info('Verifying required local services (PostgreSQL, Redis, LavaLink)...');
+	Logger.info('Verifying configured services (PostgreSQL, Redis, LavaLink)...');
 	await ensurePostgresRunning();
 	await ensureRedisRunning();
 	await ensureLavaLinkRunning();

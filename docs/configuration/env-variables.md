@@ -28,6 +28,9 @@ cp .env.example .env
 | `LAVA_PORT` | LavaLink server port | `2333` |
 | `LAVA_PASS` | LavaLink server password | `youshallnotpass` |
 | `LAVA_SECURE` | Use secure WebSocket to LavaLink | `false` |
+| `LAVALINK_EXTERNAL` | Set `true` if LavaLink runs externally (skips local launch) | `false` |
+| `REDIS_EXTERNAL` | Set `true` if Redis runs externally (skips local launch) | `false` |
+| `POSTGRES_EXTERNAL` | Set `true` if PostgreSQL runs externally (skips local launch) | `false` |
 | `BOT_API_URL` | Bot live state API (for dashboard) | `http://127.0.0.1:3001` |
 | `BOT_API_SECRET` | Shared secret for dashboard→bot API auth | _(generate a random string)_ |
 
