@@ -78,6 +78,13 @@ export class ExampleCommand extends Command {
 }
 ```
 
+### Music Event Lifecycle
+
+Lavalink playback events (`trackStart`, `queueEnd`, `trackError`, `trackStuck`) are handled centrally in `ExtendedClient.ts`:
+- **`trackStart`**: Emits `musicSongPlay`, updating Discord with interactive `NowPlayingEmbed` control buttons and synchronizing live queue state to the database via tRPC.
+- **`queueEnd`**: Clears active player embeds, updates database queue state to empty, and schedules a 30-second inactivity leave timer.
+- **`trackError` / `trackStuck`**: Automatically attempts SoundCloud search fallback for YouTube restriction errors, or skips to the next track gracefully.
+
 ## Preconditions
 
 Preconditions are runtime checks that run before a command executes:

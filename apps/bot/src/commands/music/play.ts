@@ -142,15 +142,10 @@ export class PlayCommand extends Command {
 
 		const current = await queue.getCurrentTrack();
 		if (current) {
-			client.emit(
-				'musicSongPlayMessage',
-				interaction.channel,
-				await queue.getCurrentTrack()
-			);
-			return;
+			return await interaction.followUp({ content: message });
 		}
 
-		queue.start();
+		await queue.start();
 
 		return await interaction.followUp({ content: message });
 	}

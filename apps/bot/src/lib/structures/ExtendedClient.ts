@@ -11,6 +11,7 @@ import { TwitchAPI } from '../twitch/twitchAPI';
 // @ts-ignore - lavalink-client is ESM, project is CJS
 import { LavalinkManager } from 'lavalink-client';
 import { Queue } from '../music/classes/Queue';
+import { Song } from '../music/classes/Song';
 import { searchSongWithSource } from '../music/searchSong';
 
 class QueueManager {
@@ -190,6 +191,34 @@ export class ExtendedClient extends SapphireClient {
 
 		this.music.on('trackError', handleTrackFailure);
 		this.music.on('trackStuck', handleTrackFailure);
+
+		this.music.on('trackStart', async (player: any, track: any) => {
+			const queue = this.queues.get(player.guildId);
+			if (!queue) return;
+
+			if (this.leaveTimers[player.guildId]) {
+				clearTimeout(this.leaveTimers[player.guildId]);
+				delete this.leaveTimers[player.guildId];
+			}
+
+			const currentTrack = player.queue.current ?? track;
+			const song = new Song(
+				currentTrack as any,
+				undefined,
+				(currentTrack as any).requester
+			);
+
+			this.emit('musicSongPlay', queue, song);
+			await queue.syncQueueToDB();
+		});
+
+		this.music.on('queueEnd', async (player: any) => {
+			const queue = this.queues.get(player.guildId);
+			if (!queue) return;
+
+			await queue.syncQueueToDB();
+			this.emit('musicFinish', queue, false);
+		});
 	}
 }
 export type MessageChannel = TextChannel | ThreadChannel | NewsChannel | null;

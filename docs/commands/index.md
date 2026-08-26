@@ -1,6 +1,6 @@
 # Commands Index
 
-Master-Bot commands are organized by category. Use `/help` in Discord to browse all commands interactively.
+Master-Bot commands are organized by category. Use `/help` in Discord to browse all commands interactively (dynamically loaded from Sapphire's command store).
 
 ## Categories
 

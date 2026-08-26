@@ -10,8 +10,6 @@ import {
 	type ButtonInteraction,
 	type ChatInputCommandInteraction
 } from 'discord.js';
-import { readFileSync } from 'fs';
-import { join } from 'path';
 import { trpcNode } from '../../trpc';
 
 interface CommandInfo {
@@ -19,6 +17,7 @@ interface CommandInfo {
 	description: string;
 	options: { name: string; description: string }[];
 	category: string;
+	detailedDescription?: string | object;
 }
 
 interface CategoryMeta {
@@ -28,36 +27,31 @@ interface CategoryMeta {
 	description: string;
 }
 
-interface CommandDetail {
-	extended?: string;
-	examples?: string[];
-}
+const CATEGORY_METADATA: Record<string, CategoryMeta> = {
+	administration: { name: 'Administration', emoji: '⚙️', color: 0x3498db, description: 'Server configuration and setting commands.' },
+	fun: { name: 'Fun', emoji: '🎮', color: 0x9b59b6, description: 'Games, trivia, and interactive fun commands.' },
+	gifs: { name: 'GIFs', emoji: '🖼️', color: 0xe91e63, description: 'GIF search and reaction commands.' },
+	info: { name: 'Info', emoji: 'ℹ️', color: 0x1abc9c, description: 'Server, user, and bot information commands.' },
+	logging: { name: 'Logging', emoji: '📜', color: 0xe67e22, description: 'Server action and audit logging commands.' },
+	moderation: { name: 'Moderation', emoji: '🛡️', color: 0xe74c3c, description: 'Member moderation and safety commands.' },
+	music: { name: 'Music', emoji: '🎵', color: 0x1db954, description: 'High-quality audio playback & queue commands.' },
+	twitch: { name: 'Twitch', emoji: '🟪', color: 0x9146ff, description: 'Twitch stream alerts & IGDB game search.' },
+	other: { name: 'Other', emoji: '❓', color: 0x95a5a6, description: 'Miscellaneous utility commands.' }
+};
 
-// Dynamically loaded from resources/help/categories.json
-let CATEGORIES: Record<string, CategoryMeta> = {};
-let COMMAND_DETAILS: Record<string, CommandDetail> = {};
-
-function loadHelpContent(): void {
-	try {
-		const basePath = join(__dirname, '..', '..', 'resources', 'help');
-		const rawCats = readFileSync(join(basePath, 'categories.json'), 'utf-8');
-		CATEGORIES = JSON.parse(rawCats);
-	} catch {
-		// Fallback — should never happen if files are present
-		CATEGORIES = {
-			other: { name: 'Other', emoji: '❓', color: 0x95a5a6, description: 'Miscellaneous commands.' }
-		};
+function getCategoryMeta(key: string): CategoryMeta {
+	const lower = key.toLowerCase();
+	if (CATEGORY_METADATA[lower]) {
+		return CATEGORY_METADATA[lower];
 	}
-	try {
-		const basePath = join(__dirname, '..', '..', 'resources', 'help');
-		const rawCmds = readFileSync(join(basePath, 'command-details.json'), 'utf-8');
-		COMMAND_DETAILS = JSON.parse(rawCmds);
-	} catch {
-		COMMAND_DETAILS = {};
-	}
+	const capitalized = lower.charAt(0).toUpperCase() + lower.slice(1);
+	return {
+		name: capitalized,
+		emoji: '📁',
+		color: 0x5865f2,
+		description: `${capitalized} commands.`
+	};
 }
-
-loadHelpContent();
 
 @ApplyOptions<CommandOptions>({
 	name: 'help',
@@ -83,15 +77,18 @@ export class HelpCommand extends Command {
 	}
 
 	public override autocompleteRun(interaction: import('discord.js').AutocompleteInteraction) {
-		const commands = interaction.client.application?.commands.cache;
+		const commandStore = container.stores.get('commands');
 		const focused = interaction.options.getFocused(true);
-		const result = commands
-			?.sorted((a, b) => a.name.localeCompare(b.name))
-			.filter(c => c.name.startsWith(focused.value.toLowerCase()))
-			.map(c => ({ name: c.name, value: c.name }))
-			.slice(0, 25);
+		const choices: { name: string; value: string }[] = [];
 
-		return interaction.respond(result || []);
+		for (const cmd of commandStore.values()) {
+			if (cmd.name.toLowerCase().startsWith(focused.value.toLowerCase())) {
+				choices.push({ name: cmd.name, value: cmd.name });
+			}
+		}
+
+		choices.sort((a, b) => a.name.localeCompare(b.name));
+		return interaction.respond(choices.slice(0, 25));
 	}
 
 	public override async chatInputRun(
@@ -107,18 +104,33 @@ export class HelpCommand extends Command {
 	}
 
 	private getCommands(): CommandInfo[] {
-		const { client } = container;
+		const commandStore = container.stores.get('commands');
 		const commands: CommandInfo[] = [];
 
-		client.application?.commands.cache.forEach(cmd => {
-			const category = this.getCategoryFromPath(cmd);
+		for (const cmd of commandStore.values()) {
+			const category = cmd.category?.toLowerCase() || 'other';
+			const options: { name: string; description: string }[] = [];
+
+			// Dynamically extract options/subcommands registered on application command registries
+			if ((cmd as any).applicationCommandRegistry?.rawOptions) {
+				const raw = (cmd as any).applicationCommandRegistry.rawOptions;
+				if (Array.isArray(raw)) {
+					for (const opt of raw) {
+						if (opt.name && opt.description) {
+							options.push({ name: opt.name, description: opt.description });
+						}
+					}
+				}
+			}
+
 			commands.push({
 				name: cmd.name,
 				description: cmd.description,
-				options: cmd.options.map(o => ({ name: o.name, description: o.description })),
-				category
+				options,
+				category,
+				detailedDescription: cmd.detailedDescription
 			});
-		});
+		}
 
 		return commands.sort((a, b) => a.name.localeCompare(b.name));
 	}
@@ -132,16 +144,8 @@ export class HelpCommand extends Command {
 		}
 	}
 
-	private getCategoryFromPath(cmd: import('discord.js').ApplicationCommand): string {
-		const cmdPath = (cmd as any).filePath as string | undefined;
-		if (!cmdPath) return 'other';
-
-		const match = cmdPath.match(/commands\/([^/]+)\//);
-		return match ? match[1] : 'other';
-	}
-
 	private getCommandsByCategory(category: string, disabledIds?: Set<string>): CommandInfo[] {
-		let cmds = this.getCommands().filter(c => c.category === category);
+		let cmds = this.getCommands().filter(c => c.category === category.toLowerCase());
 		if (disabledIds && disabledIds.size > 0) {
 			cmds = cmds.filter(c => !disabledIds.has(c.name));
 		}
@@ -149,9 +153,12 @@ export class HelpCommand extends Command {
 	}
 
 	private buildMainHubEmbed(totalCommands: number, categoryCounts: Record<string, number>): EmbedBuilder {
-		const description = Object.entries(CATEGORIES)
-			.filter(([key]) => categoryCounts[key])
-			.map(([key, cat]) => `${cat.emoji} **${cat.name}** — ${categoryCounts[key]} commands`)
+		const description = Object.keys(categoryCounts)
+			.sort()
+			.map(key => {
+				const cat = getCategoryMeta(key);
+				return `${cat.emoji} **${cat.name}** — ${categoryCounts[key]} commands`;
+			})
 			.join('\n');
 
 		return new EmbedBuilder()
@@ -167,14 +174,13 @@ export class HelpCommand extends Command {
 	}
 
 	private buildCategoryButtons(categoryCounts: Record<string, number>): ActionRowBuilder<ButtonBuilder>[] {
-		const activeCategories = Object.entries(CATEGORIES)
-			.filter(([key]) => categoryCounts[key])
-			.slice(0, 9);
-
+		const activeCategoryKeys = Object.keys(categoryCounts).sort().slice(0, 9);
 		const rows: ActionRowBuilder<ButtonBuilder>[] = [];
-		for (let i = 0; i < activeCategories.length; i += 3) {
+
+		for (let i = 0; i < activeCategoryKeys.length; i += 3) {
 			const row = new ActionRowBuilder<ButtonBuilder>();
-			for (const [key, cat] of activeCategories.slice(i, i + 3)) {
+			for (const key of activeCategoryKeys.slice(i, i + 3)) {
+				const cat = getCategoryMeta(key);
 				row.addComponents(
 					new ButtonBuilder()
 						.setCustomId(`help_cat_${key}`)
@@ -192,16 +198,19 @@ export class HelpCommand extends Command {
 		const commands = category
 			? this.getCommandsByCategory(category, disabledIds)
 			: this.getCommands().filter(c => !disabledIds?.has(c.name));
+
 		const options = commands.slice(0, 25).map(cmd => ({
 			label: `/${cmd.name}`,
 			description: cmd.description.substring(0, 100),
 			value: cmd.name
 		}));
 
+		const catMeta = category ? getCategoryMeta(category) : null;
+
 		return new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(
 			new StringSelectMenuBuilder()
 				.setCustomId('help_select')
-				.setPlaceholder(category ? `Select a ${CATEGORIES[category]?.name || category} command...` : 'Select a command...')
+				.setPlaceholder(catMeta ? `Select a ${catMeta.name} command...` : 'Select a command...')
 				.addOptions(options.length > 0 ? options : [{ label: 'No commands available', value: '__none__' }])
 		);
 	}
@@ -263,7 +272,7 @@ export class HelpCommand extends Command {
 		category: string,
 		disabledIds: Set<string>
 	): Promise<void> {
-		const cat = CATEGORIES[category] || { name: category, emoji: '❓', color: 0x95a5a6, description: '' };
+		const cat = getCategoryMeta(category);
 		const commands = this.getCommandsByCategory(category, disabledIds);
 
 		const description = commands.length > 0
@@ -356,10 +365,11 @@ export class HelpCommand extends Command {
 
 		const state = this.userStates.get(interaction.user.id);
 		if (state?.category) {
+			const cat = getCategoryMeta(state.category);
 			backRow.addComponents(
 				new ButtonBuilder()
 					.setCustomId(`help_cat_${state.category}`)
-					.setLabel(`${CATEGORIES[state.category]?.emoji || ''} ${CATEGORIES[state.category]?.name || state.category}`)
+					.setLabel(`${cat.emoji} ${cat.name}`)
 					.setStyle(ButtonStyle.Secondary)
 			);
 		}
@@ -388,10 +398,11 @@ export class HelpCommand extends Command {
 
 		const category = returnCategory || this.userStates.get(interaction.user.id)?.category;
 		if (category) {
+			const cat = getCategoryMeta(category);
 			backRow.addComponents(
 				new ButtonBuilder()
 					.setCustomId(`help_cat_${category}`)
-					.setLabel(`${CATEGORIES[category]?.emoji || ''} ${CATEGORIES[category]?.name || category}`)
+					.setLabel(`${cat.emoji} ${cat.name}`)
 					.setStyle(ButtonStyle.Secondary)
 			);
 		}
@@ -406,23 +417,16 @@ export class HelpCommand extends Command {
 	}
 
 	private buildCommandEmbed(command: CommandInfo): EmbedBuilder {
-		const cat = CATEGORIES[command.category] || { name: command.category, emoji: '❓', color: 0x95a5a6 };
-		const detail = COMMAND_DETAILS[command.name];
-
+		const cat = getCategoryMeta(command.category);
 		let content = command.description;
 
-		if (detail?.extended) {
-			content += `\n\n${detail.extended}`;
+		if (typeof command.detailedDescription === 'string' && command.detailedDescription.length > 0) {
+			content += `\n\n${command.detailedDescription}`;
 		}
 
 		if (command.options.length > 0) {
 			content += '\n\n**Options:**\n' +
 				command.options.map(o => `• **${o.name}** — ${o.description}`).join('\n');
-		}
-
-		if (detail?.examples && detail.examples.length > 0) {
-			content += '\n\n**Examples:**\n' +
-				detail.examples.map(e => `\`${e}\``).join('\n');
 		}
 
 		return new EmbedBuilder()

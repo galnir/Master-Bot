@@ -111,11 +111,9 @@ export class Queue {
 			// For YouTube sources, the trackException handler will fire
 		}
 
-		this.client.emit(
-			replaying ? 'musicSongReplay' : 'musicSongPlay',
-			this,
-			np.song as Song
-		);
+		if (replaying) {
+			this.client.emit('musicSongReplay', this, np.song as Song);
+		}
 		return true;
 	}
 
