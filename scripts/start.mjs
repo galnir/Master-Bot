@@ -6,14 +6,14 @@ import { PATHS, PORTS, ENV, loadPids, savePids, ensureLogsDir, freePort, isPortI
 
 ensureLogsDir();
 
-const PROD_ENV = { ...process.env, ...ENV, NODE_ENV: 'production' };
+const PROD_ENV = { ...ENV, NODE_ENV: 'production' };
 Object.assign(process.env, PROD_ENV);
 
 const C = {
   lavalink:   '\x1b[36m',
   bot:        '\x1b[32m',
-  dashboard:  '\x1b[35m',
   redis:      '\x1b[33m',
+  dashboard:  '\x1b[35m',
   start:      '\x1b[37m',
 };
 const RST = '\x1b[0m';
@@ -33,6 +33,14 @@ function fmt(name, line) {
 
 function info(msg) { console.log(fmt('start', msg)); }
 
+// ── Process output is logged to files only ───────────────────
+// Console shows only the start script's own messages.
+
+function shouldShowToConsole(_name, _line) {
+  // Never show process output in console — all goes to log files
+  return false;
+}
+
 const procs = {};
 
 function startService(name, command, args, opts = {}) {
@@ -48,23 +56,27 @@ function startService(name, command, args, opts = {}) {
 
   createInterface({ input: child.stdout }).on('line', (line) => {
     logStream.write(line + '\n');
-    console.log(fmt(name, line));
+    if (shouldShowToConsole(name, line)) {
+      console.log(fmt(name, line));
+    }
   });
 
   createInterface({ input: child.stderr }).on('line', (line) => {
     logStream.write(line + '\n');
-    console.log(fmt(name, line));
+    if (shouldShowToConsole(name, line)) {
+      console.log(fmt(name, line));
+    }
   });
 
   procs[name] = child;
   return child;
 }
 
-// ── Production Build ─────────────────────────────────────────
+// ── Build bot & packages for production ──────────────────────
 info('Building Master-Bot for production...');
 try {
-  execSync('pnpm build', { cwd: PATHS.root, stdio: 'inherit', env: PROD_ENV, windowsHide: true });
-  execSync('pnpm -F @master-bot/bot copy-scripts', { cwd: PATHS.root, stdio: 'inherit', env: PROD_ENV, windowsHide: true });
+  execSync('pnpm build', { cwd: PATHS.root, stdio: 'pipe', windowsHide: true, env: PROD_ENV });
+  execSync('pnpm -F @master-bot/bot copy-scripts', { cwd: PATHS.root, stdio: 'pipe', windowsHide: true, env: PROD_ENV });
 } catch (e) {
   console.log(`${RED}${BOLD}Production build failed!${RST}`);
   console.log(e.stdout?.toString() || e.message);
@@ -102,7 +114,7 @@ savePids(pids);
 
 // ── Banner ──────────────────────────────────────────────────
 console.log('');
-console.log(`${GREEN}${BOLD}  Master-Bot (Production Mode)${RST} ${DIM}running${RST}`);
+console.log(`${GREEN}${BOLD}  Master-Bot (Production)${RST} ${DIM}running${RST}`);
 console.log(`${DIM}  ─────────────────────────────────────────${RST}`);
 if (PROD_ENV.LAVALINK_EXTERNAL !== 'true') {
   console.log(`  LavaLink   ${DIM}http://localhost:${PORTS.lava}${RST}`);
