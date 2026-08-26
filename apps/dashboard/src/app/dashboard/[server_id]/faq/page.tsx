@@ -5,7 +5,7 @@ import { ChevronLeft } from 'lucide-react';
 const faqs = [
 	{
 		question: 'How do I play music?',
-		answer: 'Use the /play command followed by a song name, URL, or playlist link. The bot supports YouTube, Spotify, and SoundCloud links.'
+		answer: 'Use the /play command followed by a song name, URL, or playlist link. The bot supports SoundCloud, Spotify, Bandcamp, and direct audio links.'
 	},
 	{
 		question: 'Why isn\'t the bot responding to my commands?',
@@ -25,7 +25,7 @@ const faqs = [
 	},
 	{
 		question: 'What music sources are supported?',
-		answer: 'The bot supports YouTube, YouTube Music, Spotify, and SoundCloud. YouTube Music is the primary source for music searches.'
+		answer: 'The bot supports SoundCloud, Spotify, Bandcamp, Vimeo, and direct audio URLs. SoundCloud is the primary source for music searches.'
 	},
 	{
 		question: 'How do I manage the music queue?',

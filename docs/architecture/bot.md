@@ -83,7 +83,7 @@ export class ExampleCommand extends Command {
 Lavalink playback events (`trackStart`, `queueEnd`, `trackError`, `trackStuck`) are handled centrally in `ExtendedClient.ts`:
 - **`trackStart`**: Emits `musicSongPlay`, updating Discord with interactive `NowPlayingEmbed` control buttons and synchronizing live queue state to the database via tRPC.
 - **`queueEnd`**: Clears active player embeds, updates database queue state to empty, and schedules a 30-second inactivity leave timer.
-- **`trackError` / `trackStuck`**: Automatically attempts SoundCloud search fallback for YouTube restriction errors, or skips to the next track gracefully.
+- **`trackError` / `trackStuck`**: Automatically logs stream errors, attempts track recovery, or skips to the next track gracefully.
 
 ## Preconditions
 
@@ -109,6 +109,6 @@ The music system uses **lavalink-client** to communicate with LavaLink:
 - `lib/music/classes/Song.ts` — Song data class
 - `lib/music/classes/Queue.ts` — Queue management
 - `lib/music/PlayerManager.ts` — Player lifecycle
-- `lib/music/searchSong.ts` — Search queries (YouTube, Spotify, SoundCloud)
+- `lib/music/searchSong.ts` — Search queries (SoundCloud, Spotify, Bandcamp)
 - `lib/music/RedisQueueRepository.ts` — Queue persistence in Redis
-- `lib/structures/ExtendedClient.ts` — Registers `trackError`, `trackException`, and `trackStuck` event listeners. When YouTube returns errors, age restrictions, or `"This video requires login"`, automatically falls back to SoundCloud search or skips gracefully to prevent player hang-ups.
+- `lib/structures/ExtendedClient.ts` — Registers `trackStart`, `queueEnd`, `trackError`, `trackException`, and `trackStuck` event listeners to handle player state, DB synchronization, and stream error recovery.

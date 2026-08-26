@@ -19,7 +19,7 @@ lavalink:
   server:
     password: "youshallnotpass"   # Must match LAVA_PASS in .env
     sources:
-      youtube: false              # Disabled — using youtube-plugin instead
+      youtube: false              # Disabled — YouTube support removed in favor of SoundCloud (scsearch:)
       soundcloud: true
       bandcamp: true
       vimeo: true
@@ -42,27 +42,7 @@ lavalink:
 
 ## Plugins
 
-### YouTube Plugin
-
-```yaml
-plugins:
-  - dependency: "dev.lavalink.youtube:youtube-plugin:1.18.2"
-    snapshot: false
-
-plugins:
-  youtube:
-    enabled: true
-    allowSearch: true
-    allowDirectVideoIds: true
-    allowDirectPlaylistIds: true
-    clients:
-      - MUSIC            # Default client
-      - ANDROID_VR       # Mobile fallback
-      - WEB              # Web client
-      - WEBEMBEDDED      # Embed fallback
-```
-
-### LavaSrc (Spotify Support)
+### LavaSrc (Spotify & SoundCloud Resolution)
 
 ```yaml
   - dependency: "com.github.topi314.lavasrc:lavasrc-plugin:4.8.3"
@@ -102,7 +82,3 @@ logging:
 ### Spotify tracks not found
 - Verify credentials are set as environment variables
 - Check LavaLink logs for `401 Unauthorized`
-
-### YouTube age-restricted content fails
-- The YouTube plugin handles most age restrictions via client rotation
-- For content that still fails, you may need Google OAuth credentials

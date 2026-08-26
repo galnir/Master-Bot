@@ -10,7 +10,7 @@ interface CommandDef {
 
 const commands: Record<string, CommandDef[]> = {
 	music: [
-		{ name: 'play', description: 'Play any song or playlist from YouTube, Spotify and more!' },
+		{ name: 'play', description: 'Play any song or playlist from SoundCloud, Spotify and more!' },
 		{ name: 'skip', description: 'Skip the current song playing' },
 		{ name: 'queue', description: 'Get a List of the Music Queue' },
 		{ name: 'pause', description: 'Pause the music' },

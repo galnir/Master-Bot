@@ -78,4 +78,4 @@ curl http://localhost:2333/version
 | `ClassNotFoundException` | Java version too old — install JDK 17 |
 | Connection refused | LavaLink not running or wrong port |
 | Spotify tracks fail | Check `SPOTIFY_CLIENT_ID` / `SPOTIFY_CLIENT_SECRET` env vars |
-| YouTube tracks fail | Ensure `youtube-plugin:1.18.2` is in `application.yml` |
+| SoundCloud tracks fail | Check LavaLink logs and internet connectivity |

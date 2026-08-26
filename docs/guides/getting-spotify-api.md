@@ -54,4 +54,4 @@ With Spotify support:
 - Play Spotify playlists: `/play https://open.spotify.com/playlist/...`
 - Search by Spotify URI: `/play spsearch:song name`
 - Albums, artists, and playlists are loaded with track metadata
-- ISRC codes are matched against YouTube for accurate playback
+- ISRC codes are matched against SoundCloud for accurate playback
