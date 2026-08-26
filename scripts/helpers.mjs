@@ -27,6 +27,7 @@ function loadEnv() {
 }
 
 export const ENV = { ...process.env, ...loadEnv() };
+Object.assign(process.env, ENV);
 
 // Port helpers — always read from env, fallback to defaults
 function portFromUrl(url, fallback) {
