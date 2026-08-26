@@ -14,15 +14,14 @@ export default async function GuildLayout({
 	params: Promise<{ server_id: string }>;
 }) {
 	const { server_id } = await params;
-	const session = await auth();
+	const [session, guild] = await Promise.all([
+		auth(),
+		prisma.guild.findUnique({ where: { id: server_id } })
+	]);
 
 	if (!session?.user) {
 		redirect('/');
 	}
-
-	const guild = await prisma.guild.findUnique({
-		where: { id: server_id }
-	});
 
 	if (!guild) {
 		redirect('/dashboard');
@@ -38,7 +37,10 @@ export default async function GuildLayout({
 		if (account?.access_token) {
 			const resp = await fetch(
 				`https://discord.com/api/v10/users/@me/guilds/${server_id}`,
-				{ headers: { Authorization: `Bearer ${account.access_token}` } }
+				{
+					headers: { Authorization: `Bearer ${account.access_token}` },
+					next: { revalidate: 60 }
+				}
 			);
 			if (resp.ok) {
 				const data = await resp.json();

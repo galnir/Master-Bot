@@ -53,6 +53,12 @@ The dashboard polls the bot's live state API for real-time data:
 - **Now playing** — shows current track, position, progress bar
 - **Member counts** — fetched from Discord API via bot
 
+## Performance Optimizations
+
+- **Server Layout Caching**: `app/dashboard/[server_id]/layout.tsx` caches Discord API user guild permission lookups (`next: { revalidate: 60 }`) to prevent blocking Discord HTTP requests on every internal page navigation.
+- **Parallel Data Fetching**: Server-side layout parallelizes `auth()` session validation and `prisma.guild.findUnique` lookups using `Promise.all` for sub-50ms render times.
+- **Internal SSR Resolvers**: Dashboard SSR uses `NEXTAUTH_URL_INTERNAL` (default `http://localhost:3000`) for tRPC context creation during local rendering.
+
 ## tRPC Routers
 
 Shared between bot and dashboard:

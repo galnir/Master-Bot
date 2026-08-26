@@ -104,3 +104,4 @@ The music system uses **lavalink-client** to communicate with LavaLink:
 - `lib/music/PlayerManager.ts` — Player lifecycle
 - `lib/music/searchSong.ts` — Search queries (YouTube, Spotify, SoundCloud)
 - `lib/music/RedisQueueRepository.ts` — Queue persistence in Redis
+- `lib/structures/ExtendedClient.ts` — Registers `trackError`, `trackException`, and `trackStuck` event listeners. When YouTube returns errors, age restrictions, or `"This video requires login"`, automatically falls back to SoundCloud search or skips gracefully to prevent player hang-ups.

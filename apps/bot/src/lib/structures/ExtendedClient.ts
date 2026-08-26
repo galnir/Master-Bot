@@ -108,23 +108,31 @@ export class ExtendedClient extends SapphireClient {
 			this.music.sendRawData(d);
 		});
 
-		// Track error handler: fallback to SoundCloud when YouTube fails
-		this.music.on('trackError', async (player: any, track: any, payload: any) => {
+		// Shared track failure handler: fallback to SoundCloud when YouTube fails (including "This video requires login", exceptions, and stuck tracks)
+		const handleTrackFailure = async (player: any, track: any, payload: any) => {
 			const queue = this.queues.get(player.guildId);
 			const currentSong = await queue.getCurrentTrack();
-			if (!currentSong) return;
+			if (!currentSong) {
+				await queue.next({ skipped: true });
+				return;
+			}
 
 			// Only fallback for YouTube sources
 			const ytSources = ['youtube', 'ytmsearch', 'ytsearch'];
-			if (!ytSources.includes(currentSong.sourceName)) return;
+			if (!ytSources.includes(currentSong.sourceName)) {
+				await queue.next({ skipped: true });
+				return;
+			}
 
 			const query = currentSong.searchQuery || `${currentSong.title} ${currentSong.author}`;
 			const channel = await queue.getTextChannel();
-			if (!channel) return;
 
 			try {
 				const botUser = this.user;
-				if (!botUser) return;
+				if (!botUser) {
+					await queue.next({ skipped: true });
+					return;
+				}
 
 				const fakeUser = {
 					avatar: null,
@@ -158,20 +166,30 @@ export class ExtendedClient extends SapphireClient {
 					(player.queue.current as any).requester = currentSong.requester;
 
 					try {
+						if (channel) {
+							channel.send(`:warning: YouTube returned login/restriction error for **${currentSong.title}**. Falling back to SoundCloud...`);
+						}
 						await player.play();
 					} catch {
-						channel.send(`:x: Both YouTube and SoundCloud failed for **${currentSong.title}**. Skipping...`);
+						if (channel) {
+							channel.send(`:x: Both YouTube and SoundCloud failed for **${currentSong.title}**. Skipping...`);
+						}
 						await queue.next({ skipped: true });
 					}
 				} else {
-					channel.send(`:x: YouTube failed and no SoundCloud result for **${currentSong.title}**. Skipping...`);
+					if (channel) {
+						channel.send(`:x: YouTube failed (login required) and no SoundCloud result for **${currentSong.title}**. Skipping...`);
+					}
 					await queue.next({ skipped: true });
 				}
 			} catch (err) {
 				console.error('Track exception fallback error:', err);
 				await queue.next({ skipped: true });
 			}
-		});
+		};
+
+		this.music.on('trackError', handleTrackFailure);
+		this.music.on('trackStuck', handleTrackFailure);
 	}
 }
 export type MessageChannel = TextChannel | ThreadChannel | NewsChannel | null;
