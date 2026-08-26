@@ -55,6 +55,7 @@ Music commands — play, queue, search, filters, and Spotify support.
 ## Supported Sources
 
 - **SoundCloud** — default search engine (`scsearch`) & track resolver
+- **YouTube** — optional search engine (`ytsearch`), enabled when `YOUTUBE_API_KEY` is provided in `.env`
 - **Spotify** — via LavaSrc plugin (URLs, URIs, search)
 - **Bandcamp, Vimeo, Nico** — built-in
 - **HTTP URLs** — direct audio file links

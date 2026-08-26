@@ -61,7 +61,7 @@ Master-Bot/
 
 ### Key Features
 
-- **Music System** — LavaLink 4.2.2 + lavalink-client v2.10.4 with SoundCloud (default), Spotify, Bandcamp
+- **Music System** — LavaLink 4.2.2 + lavalink-client v2.10.4 with SoundCloud (default), Spotify, Bandcamp, and optional YouTube (`YOUTUBE_API_KEY`)
 - **Dashboard** — Next.js 15 with server settings, command management, live queue, welcome editor
 - **Bot-Dashboard Integration** — Live state API on port 3001 for real-time player data
 - **Queue Persistence** — Music queue survives bot restarts via Redis

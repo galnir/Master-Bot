@@ -25,7 +25,7 @@ const faqs = [
 	},
 	{
 		question: 'What music sources are supported?',
-		answer: 'The bot supports SoundCloud, Spotify, Bandcamp, Vimeo, and direct audio URLs. SoundCloud is the primary source for music searches.'
+		answer: 'The bot supports SoundCloud, Spotify, Bandcamp, Vimeo, direct audio URLs, and optional YouTube (when configured with YOUTUBE_API_KEY). SoundCloud is the default search engine.'
 	},
 	{
 		question: 'How do I manage the music queue?',
