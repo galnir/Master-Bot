@@ -91,6 +91,8 @@ See [docs/commands/](docs/commands/index.md) for full command details and usage.
 | Spotify | Spotify playback (optional) | [Getting Spotify API](docs/guides/getting-spotify-api.md) |
 | Klipy | GIF commands | [Getting Klipy API](docs/guides/getting-klipy-api.md) |
 | Genius | Lyrics | [Getting Genius API](docs/guides/getting-genius-api.md) |
+| NewsAPI | World news | [Getting News API](docs/guides/getting-news-api.md) |
+| YouTube | Optional YouTube search | [Getting YouTube API](docs/guides/getting-youtube-api.md) |
 
 ## Contributing
 
