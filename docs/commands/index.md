@@ -14,7 +14,7 @@ Master-Bot commands are organized by category. Use `/help` in Discord to browse 
 | [Fun](fun.md) | 17 | Games, trivia, rps |
 | [GIFs](gifs.md) | 12 | GIF commands (Klipy-powered) |
 | [Twitch](twitch.md) | 4 | Stream alerts, IGDB search |
-| Other | 1 | Help (interactive) |
+| [Other](other.md) | 2 | Help (interactive), world news |
 
 ## Command Enable/Disable
 
