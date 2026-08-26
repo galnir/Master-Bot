@@ -9,7 +9,6 @@ Contributions are welcome! This guide covers the development workflow.
 - PostgreSQL 16+
 - Redis 8+
 - Java 17 (for LavaLink)
-- Python 3.14+ (for automation scripts)
 
 See [Prerequisites](setup/prerequisites.md) for detailed setup.
 
@@ -42,8 +41,7 @@ Master-Bot/
 ├── apps/dashboard/      # Next.js dashboard
 ├── packages/api/        # tRPC routers
 ├── packages/db/         # Prisma schema
-├── docs/                # Documentation
-└── _scripts/            # Python automation
+└── docs/                # Documentation
 ```
 
 ## Adding a Command

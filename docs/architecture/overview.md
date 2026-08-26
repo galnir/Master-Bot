@@ -12,7 +12,6 @@ Master-Bot/
 │   ├── auth/         # NextAuth.js (Discord OAuth)
 │   ├── db/           # Prisma ORM (PostgreSQL)
 │   └── turbo/        # Shared Turborepo config
-├── _scripts/         # Python CLI automation
 └── docs/             # Documentation (this site)
 ```
 
