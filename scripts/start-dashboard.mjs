@@ -1,6 +1,7 @@
 import { spawn } from 'child_process';
 import { openSync } from 'fs';
-import { PATHS, ENV, loadPids, savePids, isRunning } from './helpers.mjs';
+import { join } from 'path';
+import { PATHS, PORTS, ENV, loadPids, savePids, isRunning } from './helpers.mjs';
 
 const pids = loadPids();
 if (pids.dashboard && isRunning(pids.dashboard)) {
@@ -8,11 +9,11 @@ if (pids.dashboard && isRunning(pids.dashboard)) {
   process.exit(0);
 }
 
-const logFile = PATHS.logs + '/dashboard.log';
+const logFile = join(PATHS.logs, 'dashboard.log');
 const out = openSync(logFile, 'w');
 const err = openSync(logFile, 'a');
 
-const child = spawn(PATHS.node, [PATHS.next, 'dev', '-p', '3000'], {
+const child = spawn(PATHS.node, [PATHS.next, 'dev', '-p', String(PORTS.dashboard)], {
   cwd: PATHS.dashboard,
   detached: true,
   stdio: ['ignore', out, err],

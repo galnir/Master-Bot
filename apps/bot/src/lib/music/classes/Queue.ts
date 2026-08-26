@@ -396,8 +396,8 @@ export class Queue {
 	public async skipTo(position: number): Promise<void> {
 		const player = this.player;
 		if (!player) return;
-		// Remove all tracks before the target position
-		player.queue.splice(0, position);
+		// position is 1-indexed; tracks[0] = next track, so remove position-1 tracks before advancing
+		player.queue.splice(0, position - 1);
 		await this.next({ skipped: true });
 	}
 

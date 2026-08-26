@@ -10,7 +10,9 @@ import { handleStatus } from './routes/status';
 import { handleLogsList, handleLogsContent } from './routes/logs';
 import Logger from '../logger';
 
-const PORT = 3001;
+const PORT = (() => {
+	try { return Number(new URL(process.env.BOT_API_URL || 'http://127.0.0.1:3001').port) || 3001; } catch { return 3001; }
+})();
 
 function sendJson(res: ServerResponse, status: number, data: unknown) {
 	res.writeHead(status, { 'Content-Type': 'application/json' });

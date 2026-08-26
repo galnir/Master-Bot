@@ -34,8 +34,8 @@ async function getIGDBAccessToken(): Promise<string> {
 		return igdbAccessToken;
 	}
 
-	const clientId = env.IGDB_CLIENT_ID;
-	const clientSecret = env.IGDB_CLIENT_SECRET;
+	const clientId = env.TWITCH_CLIENT_ID;
+	const clientSecret = env.TWITCH_CLIENT_SECRET;
 
 	if (!clientId || !clientSecret) {
 		throw new Error('IGDB credentials not configured');
@@ -81,10 +81,10 @@ export class GameSearchCommand extends Command {
 	public override async chatInputRun(
 		interaction: Command.ChatInputCommandInteraction
 	) {
-		if (!env.IGDB_CLIENT_ID || !env.IGDB_CLIENT_SECRET) {
+		if (!env.TWITCH_CLIENT_ID || !env.TWITCH_CLIENT_SECRET) {
 			return interaction.reply({
 				content:
-					'This command is disabled because the IGDB API credentials are not set.'
+					'This command is disabled because the Twitch API credentials are not set.'
 			});
 		}
 
@@ -256,7 +256,7 @@ export class GameSearchCommand extends Command {
 				`search "${query.replace(/"/g, '\\"')}";\nfields name,first_release_date,summary,rating,cover.url,screenshots.url,genres.name,platforms.name,involved_companies.company.name,involved_companies.developer,involved_companies.publisher,themes.name,url;`,
 				{
 					headers: {
-						'Client-ID': env.IGDB_CLIENT_ID!,
+						'Client-ID': env.TWITCH_CLIENT_ID!,
 						Authorization: `Bearer ${token}`,
 						'Content-Type': 'text/plain'
 					}

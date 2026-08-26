@@ -1,6 +1,12 @@
 import { spawn } from 'child_process';
 import { openSync } from 'fs';
+import { join } from 'path';
 import { PATHS, ENV, loadPids, savePids, isRunning } from './helpers.mjs';
+
+if (ENV.LAVALINK_EXTERNAL === 'true') {
+  console.log('LavaLink external — skipping local launch.');
+  process.exit(0);
+}
 
 const pids = loadPids();
 if (pids.lavalink && isRunning(pids.lavalink)) {
@@ -8,7 +14,7 @@ if (pids.lavalink && isRunning(pids.lavalink)) {
   process.exit(0);
 }
 
-const logFile = PATHS.logs + '/lavalink.log';
+const logFile = join(PATHS.logs, 'lavalink.log');
 const out = openSync(logFile, 'w');
 const err = openSync(logFile, 'a');
 

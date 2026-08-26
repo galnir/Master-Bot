@@ -7,9 +7,9 @@
 	"license": "ISC",
 	"main": "dist/index.js",
 	"scripts": {
-		"build": "pnpm with-env tsc && xcopy scripts dist\\scripts /E /I /Y && xcopy scripts\\audio dist\\audio /E /I /Y",
+		"build": "pnpm with-env tsc && pnpm copy-scripts",
 		"watch": "tsc --watch",
-		"copy-scripts": "pnpx ncp ./scripts ./dist/",
+		"copy-scripts": "pnpx ncp ./scripts ./dist/ && pnpx ncp ./src/resources ./dist/resources",
 		"start": "pnpm with-env node dist/index.js",
 		"with-env": "dotenv -e ../../.env --"
 	},

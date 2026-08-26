@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'http';
 import { apiState } from '../state';
 
-export function handleGuild(req: IncomingMessage, res: ServerResponse, guildId: string, sub?: string) {
+export async function handleGuild(req: IncomingMessage, res: ServerResponse, guildId: string, sub?: string) {
 	const client = apiState.client;
 	if (!client) {
 		res.writeHead(503, { 'Content-Type': 'application/json' });
@@ -22,11 +22,11 @@ export function handleGuild(req: IncomingMessage, res: ServerResponse, guildId: 
 		return;
 	}
 
+	const clientAny = client as any;
+
 	if (sub === 'player') {
-		const clientAny = client as any;
-		const queues = clientAny.music?.queues;
-		const queue = queues?.get(guildId);
-		const player = clientAny.music?.players?.get?.(guildId);
+		const queue = clientAny.queues?.get(guildId);
+		const player = (client as any).music?.players?.get?.(guildId);
 
 		res.writeHead(200, { 'Content-Type': 'application/json' });
 		res.end(JSON.stringify({
@@ -43,20 +43,20 @@ export function handleGuild(req: IncomingMessage, res: ServerResponse, guildId: 
 					uri: player.queue.current.info?.uri
 				} : null
 			} : null,
-			queueLength: queue?.size ?? 0
+			queueLength: queue ? (await queue.count()) : 0
 		}));
 		return;
 	}
 
 	if (sub === 'queue') {
-		const queue = (client as any).music?.queues?.get(guildId);
+		const queue = clientAny.queues?.get(guildId);
 		if (!queue) {
 			res.writeHead(200, { 'Content-Type': 'application/json' });
 			res.end(JSON.stringify({ tracks: [] }));
 			return;
 		}
 
-		const tracks = queue.tracks?.map((t: any) => ({
+		const tracks = (await queue.tracks())?.map((t: any) => ({
 			title: t.info?.title,
 			author: t.info?.author,
 			duration: t.info?.duration,

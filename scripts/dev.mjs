@@ -2,7 +2,7 @@ import { spawn, execSync } from 'child_process';
 import { createWriteStream } from 'fs';
 import { join } from 'path';
 import { createInterface } from 'readline';
-import { PATHS, ENV, loadPids, savePids, ensureLogsDir } from './helpers.mjs';
+import { PATHS, PORTS, ENV, loadPids, savePids, ensureLogsDir, freePort } from './helpers.mjs';
 
 ensureLogsDir();
 
@@ -30,80 +30,12 @@ function fmt(name, line) {
 
 function info(msg) { console.log(fmt('dev', msg)); }
 
-// ── Log filtering ──────────────────────────────────────────
-// Full output always goes to log files. Console only shows important events.
-
-const NOISE_PATTERNS = {
-  lavalink: [
-    /GC monitoring/i,
-    /XNIO/i,
-    /JBoss Threads/i,
-    /org\.xnio/i,
-    /undertow\.servlet/i,
-    /DispatcherServlet/i,
-    /RequestLoggingFilter/i,
-    /ServletWebServerApplicationContext/i,
-    /GenericScope/i,
-    /BeanFactory/i,
-    /NativeLibraryLoader/i,
-    /io\.undertow\.websockets/i,
-    /Starting compilation/i,
-    /Found 0 errors\. Watching/i,
-  ],
-  bot: [
-    /DeprecationWarning.*ready event/i,
-    /trace-deprecation/i,
-  ],
-  tsc: [
-    /^\s*$/,
-    /Starting compilation in watch mode/i,
-    /Found 0 errors\. Watching for file changes/i,
-  ],
-  dashboard: [
-    /prisma:query/i,
-    /GET \/api\/trpc\/queue\.getCommands/i,
-    /GET \/api\/trpc\/twitch\.getAll/i,
-    /POST \/api\/trpc\/guild\.create/i,
-    /○ Compiling/i,
-    /✓ Compiled/i,
-  ],
-};
-
-const IMPORTANT_PATTERNS = {
-  lavalink: [
-    /Started Launcher/i,
-    /Lavalink is ready/i,
-    /Connection successfully established/i,
-    /ERROR|WARN/i,
-    /Failed/i,
-  ],
-  bot: [
-    /Logged in as/i,
-    /LavaLink.*connected/i,
-    /LavaLink.*initialized/i,
-    /LavaLink.*error/i,
-    /Twitch.*acquired/i,
-    /Synced/i,
-    /error|fail|warn/i,
-  ],
-  tsc: [
-    /error TS\d+/i,
-    /Found \d+ error/i,
-  ],
-  dashboard: [
-    /✓ Ready/i,
-    /Error|error|failed/i,
-  ],
-};
+// ── Process output is logged to files only ───────────────────
+// Console shows only the dev script's own messages.
 
 function shouldShowToConsole(name, line) {
-  const important = IMPORTANT_PATTERNS[name];
-  if (important && important.some(p => p.test(line))) return true;
-
-  const noise = NOISE_PATTERNS[name];
-  if (noise && noise.some(p => p.test(line))) return false;
-
-  return true;
+  // Never show process output in console — all goes to log files
+  return false;
 }
 
 const procs = {};
@@ -149,11 +81,21 @@ try {
 }
 info('Bot built successfully.');
 
+// ── Free configured ports ─────────────────────────────────────
+info('Freeing configured ports...');
+if (ENV.LAVALINK_EXTERNAL !== 'true') await freePort(PORTS.lava);
+await freePort(PORTS.dashboard);
+await freePort(PORTS.botApi);
+
 // ── Start services (all shell: false, full paths) ───────────
-startService('lavalink', PATHS.java, ['-Xmx1G', '-jar', 'Lavalink.jar']);
+if (ENV.LAVALINK_EXTERNAL !== 'true') {
+	startService('lavalink', PATHS.java, ['-Xmx1G', '-jar', 'Lavalink.jar']);
+} else {
+	info('LavaLink external — skipping local launch');
+}
 startService('tsc', PATHS.node, [PATHS.tsc, '--watch'], { cwd: PATHS.bot });
 startService('bot', PATHS.node, ['dist/index.js'], { cwd: PATHS.bot });
-startService('dashboard', PATHS.node, [PATHS.next, 'dev', '-p', '3000'], { cwd: PATHS.dashboard });
+startService('dashboard', PATHS.node, [PATHS.next, 'dev', '-p', String(PORTS.dashboard)], { cwd: PATHS.dashboard });
 
 // Save PIDs
 const pids = {};
@@ -164,9 +106,11 @@ savePids(pids);
 console.log('');
 console.log(`${GREEN}${BOLD}  Master-Bot${RST} ${DIM}running${RST}`);
 console.log(`${DIM}  ─────────────────────────────────────────${RST}`);
-console.log(`  LavaLink   ${DIM}http://localhost:2333${RST}`);
-console.log(`  Dashboard  ${DIM}http://localhost:3000${RST}`);
-console.log(`  Bot API    ${DIM}http://localhost:3001${RST}`);
+if (ENV.LAVALINK_EXTERNAL !== 'true') {
+  console.log(`  LavaLink   ${DIM}http://localhost:${PORTS.lava}${RST}`);
+}
+console.log(`  Dashboard  ${DIM}http://localhost:${PORTS.dashboard}${RST}`);
+console.log(`  Bot API    ${DIM}http://localhost:${PORTS.botApi}${RST}`);
 console.log(`${DIM}  ─────────────────────────────────────────${RST}`);
 console.log(`  ${DIM}Ctrl+C to stop all services${RST}`);
 console.log(`  ${DIM}Full logs in ./logs/${RST}`);
@@ -184,3 +128,4 @@ function shutdown() {
 
 process.on('SIGINT', shutdown);
 process.on('SIGTERM', shutdown);
+process.on('SIGBREAK', shutdown);

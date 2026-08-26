@@ -10,6 +10,9 @@ import {
 	type ButtonInteraction,
 	type ChatInputCommandInteraction
 } from 'discord.js';
+import { readFileSync } from 'fs';
+import { join } from 'path';
+import { trpcNode } from '../../trpc';
 
 interface CommandInfo {
 	name: string;
@@ -18,17 +21,43 @@ interface CommandInfo {
 	category: string;
 }
 
-const CATEGORIES: Record<string, { name: string; emoji: string; color: number }> = {
-	info: { name: 'Info', emoji: 'ℹ️', color: 0x5865f2 },
-	music: { name: 'Music', emoji: '🎵', color: 0x57f287 },
-	gifs: { name: 'GIFs', emoji: '🖼️', color: 0x9b59b6 },
-	fun: { name: 'Fun', emoji: '🎲', color: 0xf1c40f },
-	moderation: { name: 'Moderation', emoji: '🛡️', color: 0xe67e22 },
-	administration: { name: 'Administration', emoji: '⚙️', color: 0xe74c3c },
-	logging: { name: 'Logging', emoji: '📋', color: 0x1abc9c },
-	twitch: { name: 'Twitch', emoji: '📺', color: 0x9146ff },
-	other: { name: 'Other', emoji: '❓', color: 0x95a5a6 }
-};
+interface CategoryMeta {
+	name: string;
+	emoji: string;
+	color: number;
+	description: string;
+}
+
+interface CommandDetail {
+	extended?: string;
+	examples?: string[];
+}
+
+// Dynamically loaded from resources/help/categories.json
+let CATEGORIES: Record<string, CategoryMeta> = {};
+let COMMAND_DETAILS: Record<string, CommandDetail> = {};
+
+function loadHelpContent(): void {
+	try {
+		const basePath = join(__dirname, '..', '..', 'resources', 'help');
+		const rawCats = readFileSync(join(basePath, 'categories.json'), 'utf-8');
+		CATEGORIES = JSON.parse(rawCats);
+	} catch {
+		// Fallback — should never happen if files are present
+		CATEGORIES = {
+			other: { name: 'Other', emoji: '❓', color: 0x95a5a6, description: 'Miscellaneous commands.' }
+		};
+	}
+	try {
+		const basePath = join(__dirname, '..', '..', 'resources', 'help');
+		const rawCmds = readFileSync(join(basePath, 'command-details.json'), 'utf-8');
+		COMMAND_DETAILS = JSON.parse(rawCmds);
+	} catch {
+		COMMAND_DETAILS = {};
+	}
+}
+
+loadHelpContent();
 
 @ApplyOptions<CommandOptions>({
 	name: 'help',
@@ -94,6 +123,15 @@ export class HelpCommand extends Command {
 		return commands.sort((a, b) => a.name.localeCompare(b.name));
 	}
 
+	private async getDisabledCommandIds(guildId: string): Promise<Set<string>> {
+		try {
+			const data = await trpcNode.command.getDisabledCommands.query({ guildId });
+			return new Set(data.disabledCommands);
+		} catch {
+			return new Set();
+		}
+	}
+
 	private getCategoryFromPath(cmd: import('discord.js').ApplicationCommand): string {
 		const cmdPath = (cmd as any).filePath as string | undefined;
 		if (!cmdPath) return 'other';
@@ -102,40 +140,35 @@ export class HelpCommand extends Command {
 		return match ? match[1] : 'other';
 	}
 
-	private getCommandsByCategory(category: string): CommandInfo[] {
-		return this.getCommands().filter(c => c.category === category);
-	}
-
-	private getCategoryCounts(): Record<string, number> {
-		const counts: Record<string, number> = {};
-		for (const cmd of this.getCommands()) {
-			counts[cmd.category] = (counts[cmd.category] || 0) + 1;
+	private getCommandsByCategory(category: string, disabledIds?: Set<string>): CommandInfo[] {
+		let cmds = this.getCommands().filter(c => c.category === category);
+		if (disabledIds && disabledIds.size > 0) {
+			cmds = cmds.filter(c => !disabledIds.has(c.name));
 		}
-		return counts;
+		return cmds;
 	}
 
-	private buildMainHubEmbed(): EmbedBuilder {
-		const counts = this.getCategoryCounts();
-		const total = Object.values(counts).reduce((a, b) => a + b, 0);
-
+	private buildMainHubEmbed(totalCommands: number, categoryCounts: Record<string, number>): EmbedBuilder {
 		const description = Object.entries(CATEGORIES)
-			.filter(([key]) => counts[key])
-			.map(([key, cat]) => `${cat.emoji} **${cat.name}** — ${counts[key]} commands`)
+			.filter(([key]) => categoryCounts[key])
+			.map(([key, cat]) => `${cat.emoji} **${cat.name}** — ${categoryCounts[key]} commands`)
 			.join('\n');
 
 		return new EmbedBuilder()
 			.setTitle('Master-Bot Help')
 			.setThumbnail(container.client.user?.displayAvatarURL({ size: 256 }) || null)
 			.setColor(0x5865f2)
-			.setDescription(`${total} commands across ${Object.keys(counts).length} categories\n\n${description}`)
-			.setFooter({ text: 'Select a category or use the menu below' })
+			.setDescription(
+				`${totalCommands} commands across ${Object.keys(categoryCounts).length} categories\n\n` +
+				description +
+				'\n\nSelect a category or use the menu below to browse commands.'
+			)
 			.setTimestamp();
 	}
 
-	private buildCategoryButtons(): ActionRowBuilder<ButtonBuilder>[] {
-		const counts = this.getCategoryCounts();
+	private buildCategoryButtons(categoryCounts: Record<string, number>): ActionRowBuilder<ButtonBuilder>[] {
 		const activeCategories = Object.entries(CATEGORIES)
-			.filter(([key]) => counts[key])
+			.filter(([key]) => categoryCounts[key])
 			.slice(0, 9);
 
 		const rows: ActionRowBuilder<ButtonBuilder>[] = [];
@@ -155,8 +188,10 @@ export class HelpCommand extends Command {
 		return rows;
 	}
 
-	private buildCommandSelectMenu(category?: string): ActionRowBuilder<StringSelectMenuBuilder> {
-		const commands = category ? this.getCommandsByCategory(category) : this.getCommands();
+	private buildCommandSelectMenu(category?: string, disabledIds?: Set<string>): ActionRowBuilder<StringSelectMenuBuilder> {
+		const commands = category
+			? this.getCommandsByCategory(category, disabledIds)
+			: this.getCommands().filter(c => !disabledIds?.has(c.name));
 		const options = commands.slice(0, 25).map(cmd => ({
 			label: `/${cmd.name}`,
 			description: cmd.description.substring(0, 100),
@@ -167,27 +202,37 @@ export class HelpCommand extends Command {
 			new StringSelectMenuBuilder()
 				.setCustomId('help_select')
 				.setPlaceholder(category ? `Select a ${CATEGORIES[category]?.name || category} command...` : 'Select a command...')
-				.addOptions(options)
+				.addOptions(options.length > 0 ? options : [{ label: 'No commands available', value: '__none__' }])
 		);
 	}
 
 	private async showMainHub(
 		interaction: ChatInputCommandInteraction
 	): Promise<void> {
+		const guildId = interaction.guildId;
+		const disabledIds = guildId ? await this.getDisabledCommandIds(guildId) : new Set<string>();
+
 		this.userStates.set(interaction.user.id, { view: 'main' });
 
-		const embed = this.buildMainHubEmbed();
-		const buttons = this.buildCategoryButtons();
-		const selectMenu = this.buildCommandSelectMenu();
+		const allCommands = this.getCommands().filter(c => !disabledIds.has(c.name));
+		const counts: Record<string, number> = {};
+		for (const cmd of allCommands) {
+			counts[cmd.category] = (counts[cmd.category] || 0) + 1;
+		}
+
+		const embed = this.buildMainHubEmbed(allCommands.length, counts);
+		const buttons = this.buildCategoryButtons(counts);
+		const selectMenu = this.buildCommandSelectMenu(undefined, disabledIds);
 
 		const reply = await interaction.reply({ embeds: [embed], components: [...buttons, selectMenu], fetchReply: true });
 
-		this.setupMainHubCollector(reply, interaction.user.id);
+		this.setupMainHubCollector(reply, interaction.user.id, disabledIds);
 	}
 
 	private setupMainHubCollector(
 		reply: import('discord.js').Message,
-		userId: string
+		userId: string,
+		disabledIds: Set<string>
 	): void {
 		const collector = reply.createMessageComponentCollector({ time: 120000 });
 
@@ -200,10 +245,11 @@ export class HelpCommand extends Command {
 			if (i.isButton()) {
 				const category = i.customId.replace('help_cat_', '');
 				this.userStates.set(i.user.id, { view: 'category', category });
-				await this.showCategory(i, category);
+				await this.showCategory(i, category, disabledIds);
 			} else if (i.isStringSelectMenu()) {
 				const commandName = i.values[0];
-				await this.showCommandDetailFromComponent(i, commandName);
+				if (commandName === '__none__') return;
+				await this.showCommandDetailFromComponent(i, commandName, undefined, disabledIds);
 			}
 		});
 
@@ -214,20 +260,21 @@ export class HelpCommand extends Command {
 
 	private async showCategory(
 		interaction: ButtonInteraction,
-		category: string
+		category: string,
+		disabledIds: Set<string>
 	): Promise<void> {
-		const cat = CATEGORIES[category] || { name: category, emoji: '❓', color: 0x95a5a6 };
-		const commands = this.getCommandsByCategory(category);
+		const cat = CATEGORIES[category] || { name: category, emoji: '❓', color: 0x95a5a6, description: '' };
+		const commands = this.getCommandsByCategory(category, disabledIds);
 
-		const description = commands
-			.map(cmd => `**/${cmd.name}** — ${cmd.description}`)
-			.join('\n');
+		const description = commands.length > 0
+			? commands.map(cmd => `**/${cmd.name}** — ${cmd.description}`).join('\n')
+			: 'No commands available in this category.';
 
 		const embed = new EmbedBuilder()
 			.setTitle(`${cat.emoji} ${cat.name} Commands`)
 			.setColor(cat.color)
-			.setDescription(description || 'No commands in this category.')
-			.setFooter({ text: 'Select a command or go back' })
+			.setDescription(description)
+			.setFooter({ text: cat.description || 'Select a command or go back' })
 			.setTimestamp();
 
 		const backRow = new ActionRowBuilder<ButtonBuilder>().addComponents(
@@ -237,7 +284,7 @@ export class HelpCommand extends Command {
 				.setStyle(ButtonStyle.Primary)
 		);
 
-		const selectMenu = this.buildCommandSelectMenu(category);
+		const selectMenu = this.buildCommandSelectMenu(category, disabledIds);
 
 		const reply = await interaction.update({
 			embeds: [embed],
@@ -254,10 +301,11 @@ export class HelpCommand extends Command {
 			}
 
 			if (i.isButton() && i.customId === 'help_back') {
-				await this.showMainHubFromButton(i);
+				await this.showMainHubFromButton(i, disabledIds);
 			} else if (i.isStringSelectMenu()) {
 				const commandName = i.values[0];
-				await this.showCommandDetailFromComponent(i, commandName, category);
+				if (commandName === '__none__') return;
+				await this.showCommandDetailFromComponent(i, commandName, category, disabledIds);
 			}
 		});
 
@@ -267,13 +315,20 @@ export class HelpCommand extends Command {
 	}
 
 	private async showMainHubFromButton(
-		interaction: ButtonInteraction
+		interaction: ButtonInteraction,
+		disabledIds: Set<string>
 	): Promise<void> {
 		this.userStates.set(interaction.user.id, { view: 'main' });
 
-		const embed = this.buildMainHubEmbed();
-		const buttons = this.buildCategoryButtons();
-		const selectMenu = this.buildCommandSelectMenu();
+		const allCommands = this.getCommands().filter(c => !disabledIds.has(c.name));
+		const counts: Record<string, number> = {};
+		for (const cmd of allCommands) {
+			counts[cmd.category] = (counts[cmd.category] || 0) + 1;
+		}
+
+		const embed = this.buildMainHubEmbed(allCommands.length, counts);
+		const buttons = this.buildCategoryButtons(counts);
+		const selectMenu = this.buildCommandSelectMenu(undefined, disabledIds);
 
 		const reply = await interaction.update({
 			embeds: [embed],
@@ -281,7 +336,7 @@ export class HelpCommand extends Command {
 			fetchReply: true
 		});
 
-		this.setupMainHubCollector(reply, interaction.user.id);
+		this.setupMainHubCollector(reply, interaction.user.id, disabledIds);
 	}
 
 	private async showCommandDetail(
@@ -317,9 +372,10 @@ export class HelpCommand extends Command {
 	private async showCommandDetailFromComponent(
 		interaction: StringSelectMenuInteraction,
 		commandName: string,
-		returnCategory?: string
+		returnCategory?: string,
+		disabledIds?: Set<string>
 	): Promise<void> {
-		const commands = this.getCommands();
+		const commands = this.getCommands().filter(c => !disabledIds?.has(c.name));
 		const command = commands.find(c => c.name === commandName);
 
 		if (!command) {
@@ -351,17 +407,28 @@ export class HelpCommand extends Command {
 
 	private buildCommandEmbed(command: CommandInfo): EmbedBuilder {
 		const cat = CATEGORIES[command.category] || { name: command.category, emoji: '❓', color: 0x95a5a6 };
+		const detail = COMMAND_DETAILS[command.name];
 
-		let optionsText = '';
+		let content = command.description;
+
+		if (detail?.extended) {
+			content += `\n\n${detail.extended}`;
+		}
+
 		if (command.options.length > 0) {
-			optionsText = '\n\n**Options:**\n' +
+			content += '\n\n**Options:**\n' +
 				command.options.map(o => `• **${o.name}** — ${o.description}`).join('\n');
+		}
+
+		if (detail?.examples && detail.examples.length > 0) {
+			content += '\n\n**Examples:**\n' +
+				detail.examples.map(e => `\`${e}\``).join('\n');
 		}
 
 		return new EmbedBuilder()
 			.setTitle(`${cat.emoji} /${command.name}`)
 			.setColor(cat.color)
-			.setDescription(`${command.description}${optionsText}`)
+			.setDescription(content)
 			.setFooter({ text: `Category: ${cat.name}` })
 			.setTimestamp();
 	}
@@ -390,15 +457,18 @@ export class HelpCommand extends Command {
 
 			if (i.isButton() && i.customId === 'help_back') {
 				if (returnCategory) {
+					const disabledIds = await this.getDisabledCommandIds(i.guildId ?? '');
 					this.userStates.set(i.user.id, { view: 'category', category: returnCategory });
-					await this.showCategory(i, returnCategory);
+					await this.showCategory(i, returnCategory, disabledIds);
 				} else {
-					await this.showMainHubFromButton(i);
+					const disabledIds = await this.getDisabledCommandIds(i.guildId ?? '');
+					await this.showMainHubFromButton(i, disabledIds);
 				}
 			} else if (i.isButton() && i.customId.startsWith('help_cat_')) {
 				const category = i.customId.replace('help_cat_', '');
+				const disabledIds = await this.getDisabledCommandIds(i.guildId ?? '');
 				this.userStates.set(i.user.id, { view: 'category', category });
-				await this.showCategory(i, category);
+				await this.showCategory(i, category, disabledIds);
 			}
 		});
 

@@ -19,7 +19,7 @@ globalAny.fetch = fetch;
 export const trpcNode = createTRPCProxyClient<AppRouter>({
 	links: [
 		httpBatchLink({
-			url: 'http://localhost:3000/api/trpc',
+			url: `${process.env.NEXTAUTH_URL_INTERNAL || 'http://localhost:3000'}/api/trpc`,
 			transformer: superjson
 		})
 	]

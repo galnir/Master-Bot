@@ -1,0 +1,58 @@
+{
+	"play": {
+		"extended": "Searches YouTube, SoundCloud, Spotify, and more. Supports playlists and direct URLs.",
+		"examples": ["/play Never Gonna Give You Up", "/play https://open.spotify.com/track/..."]
+	},
+	"skip": {
+		"extended": "Skips the currently playing song and moves to the next in queue."
+	},
+	"skipto": {
+		"extended": "Skips directly to a specific track position in the queue."
+	},
+	"queue": {
+		"extended": "Displays the current music queue with page navigation."
+	},
+	"leave": {
+		"extended": "Disconnects the bot from the voice channel and clears the queue."
+	},
+	"pause": {
+		"extended": "Pauses the currently playing track."
+	},
+	"resume": {
+		"extended": "Resumes a paused track."
+	},
+	"shuffle": {
+		"extended": "Randomizes the order of tracks in the queue."
+	},
+	"volume": {
+		"extended": "Sets the playback volume (0-150)."
+	},
+	"seek": {
+		"extended": "Jumps to a specific position in the current track."
+	},
+	"lyrics": {
+		"extended": "Fetches the lyrics for the currently playing song or a search query."
+	},
+	"music-trivia": {
+		"extended": "Starts a music quiz where players guess song names or artists from short clips."
+	},
+	"ban": {
+		"extended": "Permanently bans a member from the server."
+	},
+	"kick": {
+		"extended": "Removes a member from the server."
+	},
+	"mute": {
+		"extended": "Mutes a member for a specified duration."
+	},
+	"warn": {
+		"extended": "Issues a warning to a member, logged to the server's mod log."
+	},
+	"help": {
+		"extended": "Browse all available commands with interactive category navigation, search, and autocomplete."
+	},
+	"set": {
+		"extended": "Configure server settings. Use subcommands to manage volume, autorole, logging, commands, and Twitch notifications.",
+		"examples": ["/set volume 75", "/set autorole @Member", "/set logchannel #logs", "/set logging enabled:true", "/set command target:play enabled:false", "/set twitch channel #twitch-alerts", "/set twitch add shroud", "/set twitch remove shroud", "/set twitch list"]
+	}
+}

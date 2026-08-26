@@ -10,6 +10,7 @@ import { notify } from './lib/twitch/notifyChannels';
 import { trpcNode } from './trpc';
 import { execSync } from 'child_process';
 import { QueueStore } from './lib/music/classes/QueueStore';
+import { Song } from './lib/music/classes/Song';
 import Redis from 'ioredis';
 import { startBotApi } from './lib/botApi';
 import { registerLoggingListeners } from './lib/logging/listeners';
@@ -206,7 +207,7 @@ const main = async () => {
 					if (!result.commands.length) continue;
 
 					for (const cmd of result.commands) {
-						const queue = (client.music as any).queues?.get(guildId);
+						const queue = client.queues.get(guildId);
 						if (!queue) {
 							await trpcNode.queue.markProcessed.mutate({ id: cmd.id });
 							continue;
@@ -225,18 +226,16 @@ const main = async () => {
 									break;
 								case 'reorder':
 									if (typeof data.from === 'number' && typeof data.to === 'number') {
-										await queue.moveTrack(data.from, data.to);
+										await queue.moveTracks(data.from, data.to);
 									}
 									break;
 								case 'clear':
 									await queue.clearTracks();
 									break;
 								case 'addTracks':
-									if (data.encoded || data.query) {
-										const songs = data.encoded
-											? [{ encoded: data.encoded, requester: null }]
-											: [data.query];
-										await queue.add(songs);
+									if (data.encoded) {
+										const song = new Song(data.encoded, Date.now(), undefined, '');
+										await queue.add(song);
 									}
 									break;
 							}

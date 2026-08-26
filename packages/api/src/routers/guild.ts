@@ -180,6 +180,43 @@ export const guildRouter = createTRPCRouter({
 				enabled: guild?.loggingEnabled || false
 			};
 		}),
+	setTwitchChannel: publicProcedure
+		.input(
+			z.object({
+				guildId: z.string(),
+				twitchChannel: z.string().nullable()
+			})
+		)
+		.mutation(async ({ ctx, input }) => {
+			const { guildId, twitchChannel } = input;
+
+			await ctx.prisma.guild.update({
+				where: { id: guildId },
+				data: { twitchChannel }
+			});
+		}),
+	getTwitchChannel: publicProcedure
+		.input(
+			z.object({
+				guildId: z.string()
+			})
+		)
+		.query(async ({ ctx, input }) => {
+			const { guildId } = input;
+
+			const guild = await ctx.prisma.guild.findUnique({
+				where: { id: guildId },
+				select: {
+					twitchChannel: true,
+					notifyList: true
+				}
+			});
+
+			return {
+				twitchChannel: guild?.twitchChannel || null,
+				notifyList: guild?.notifyList || []
+			};
+		}),
 	getRoles: publicProcedure
 		.input(
 			z.object({

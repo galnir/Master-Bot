@@ -47,8 +47,7 @@ export class LyricsCommand extends Command {
 					'Please provide a valid song name or start playing one and try again!'
 				);
 			}
-			//title = player.queue.current?.title as string;
-			title = 'hi';
+			title = player.queue.current?.info?.title as string;
 		}
 
 		try {

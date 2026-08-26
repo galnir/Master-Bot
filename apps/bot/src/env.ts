@@ -10,8 +10,6 @@ export const env = createEnv({
 	server: {
 		DISCORD_TOKEN: z.string(),
 		KLIPY_API: z.string().optional(),
-		IGDB_CLIENT_ID: z.string().optional(),
-		IGDB_CLIENT_SECRET: z.string().optional(),
 		// Redis
 		REDIS_HOST: z.string().optional(),
 		REDIS_PORT: z.string().optional(),

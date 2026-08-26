@@ -13,7 +13,7 @@ import { container } from '@sapphire/framework';
 		'inPlayerVoiceChannel'
 	]
 })
-export class LeaveCommand extends Command {
+export class ShuffleCommand extends Command {
 	public override registerApplicationCommands(
 		registry: Command.Registry
 	): void {

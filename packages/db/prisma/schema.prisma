@@ -98,6 +98,7 @@ model Playlist {
 		logChannel            String?       @map("log_channel")
 		loggingEnabled        Boolean       @default(false) @map("logging_enabled")
 		autorole              String?
+		twitchChannel         String?       @map("twitch_channel")
 		welcomeMessageChannel String?       @map("welcome_message_channel")
 		welcomeMessage        String?       @map("welcome_message")
 		welcomeMessageEnabled Boolean       @default(false) @map("welcome_message_enabled")

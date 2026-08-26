@@ -1,5 +1,6 @@
 import { spawn, execSync } from 'child_process';
 import { openSync } from 'fs';
+import { join } from 'path';
 import { PATHS, ENV, loadPids, savePids, isRunning } from './helpers.mjs';
 
 const pids = loadPids();
@@ -17,7 +18,7 @@ try {
   process.exit(1);
 }
 
-const logFile = PATHS.logs + '/bot.log';
+const logFile = join(PATHS.logs, 'bot.log');
 const out = openSync(logFile, 'w');
 const err = openSync(logFile, 'a');
 

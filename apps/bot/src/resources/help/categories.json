@@ -1,0 +1,56 @@
+{
+	"info": {
+		"name": "Info",
+		"emoji": "ℹ️",
+		"color": 5793266,
+		"description": "General information commands about the bot, server, and users."
+	},
+	"music": {
+		"name": "Music",
+		"emoji": "🎵",
+		"color": 5734663,
+		"description": "Play, queue, and control music from YouTube, Spotify, and more."
+	},
+	"gifs": {
+		"name": "GIFs",
+		"emoji": "🖼️",
+		"color": 10147417,
+		"description": "Send animated GIFs — anime, cats, dogs, hugs, and more."
+	},
+	"fun": {
+		"name": "Fun",
+		"emoji": "🎲",
+		"color": 15906323,
+		"description": "Games, jokes, trivia, and other entertainment commands."
+	},
+	"moderation": {
+		"name": "Moderation",
+		"emoji": "🛡️",
+		"color": 15158338,
+		"description": "Ban, kick, mute, warn, and manage server members."
+	},
+	"administration": {
+		"name": "Administration",
+		"emoji": "⚙️",
+		"color": 15105052,
+		"description": "Server administration and bot configuration commands."
+	},
+	"logging": {
+		"name": "Logging",
+		"emoji": "📋",
+		"color": 1741692,
+		"description": "Configure and control server logging."
+	},
+	"twitch": {
+		"name": "Twitch",
+		"emoji": "📺",
+		"color": 9512959,
+		"description": "Twitch streamer announcement management."
+	},
+	"other": {
+		"name": "Other",
+		"emoji": "❓",
+		"color": 9807270,
+		"description": "Miscellaneous commands."
+	}
+}
