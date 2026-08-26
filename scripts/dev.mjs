@@ -88,6 +88,12 @@ await freePort(PORTS.dashboard);
 await freePort(PORTS.botApi);
 
 // ── Start services (all shell: false, full paths) ───────────
+const redisInUse = await isPortInUse(PORTS.redis).catch(() => false);
+if (!redisInUse) {
+	info('Starting local Redis server...');
+	startService('redis', PATHS.redis, []);
+}
+
 if (ENV.LAVALINK_EXTERNAL !== 'true') {
 	startService('lavalink', PATHS.java, ['-Xmx1G', '-jar', 'Lavalink.jar']);
 } else {

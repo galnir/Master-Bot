@@ -31,7 +31,7 @@ export function handleStatus(_req: IncomingMessage, res: ServerResponse) {
 	let redis = { connected: false };
 	try {
 		const redisClient = (client as any).redis;
-		if (redisClient?.status === 'ready') {
+		if (redisClient && (redisClient.status === 'ready' || redisClient.status === 'connecting')) {
 			redis = { connected: true };
 		}
 	} catch {}

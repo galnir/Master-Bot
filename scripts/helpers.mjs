@@ -59,6 +59,9 @@ export const PATHS = {
   pids: join(ROOT, 'logs', '.pids'),
   java: javaBinary(),
   node: process.execPath,
+  redis: process.platform === 'win32' && existsSync('C:\\Program Files\\Redis\\redis-server.exe')
+    ? 'C:\\Program Files\\Redis\\redis-server.exe'
+    : 'redis-server',
   tsc: join(ROOT, 'apps', 'bot', 'node_modules', 'typescript', 'bin', 'tsc'),
   next: join(ROOT, 'apps', 'dashboard', 'node_modules', 'next', 'dist', 'bin', 'next'),
 };

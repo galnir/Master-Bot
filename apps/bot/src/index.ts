@@ -45,6 +45,7 @@ const redis = new Redis({
 });
 
 const client = new ExtendedClient() as any;
+(client as any).redis = redis;
 
 // Register logging listeners
 registerLoggingListeners(client);

@@ -41,6 +41,26 @@ export async function waitForPort(host: string, port: number, maxWaitMs = 10000)
 	return false;
 }
 
+export function findRedisExecutable(): string {
+	const candidates = [
+		'redis-server',
+		'redis-server.exe',
+		'C:\\Program Files\\Redis\\redis-server.exe',
+		'C:\\Program Files\\Redis-x64\\redis-server.exe',
+		'C:\\redis\\redis-server.exe',
+		'/usr/bin/redis-server',
+		'/usr/local/bin/redis-server',
+		'/opt/homebrew/bin/redis-server'
+	];
+
+	for (const path of candidates) {
+		if ((path.includes('\\') || path.includes('/')) && existsSync(path)) {
+			return path;
+		}
+	}
+	return 'redis-server';
+}
+
 export async function ensureRedisRunning(): Promise<boolean> {
 	const host = process.env.REDIS_HOST || '127.0.0.1';
 	const port = Number.parseInt(process.env.REDIS_PORT!) || 6379;
@@ -59,31 +79,17 @@ export async function ensureRedisRunning(): Promise<boolean> {
 
 	Logger.warn(`Redis server is not running on ${host}:${port}. Attempting to start local Redis server...`);
 
+	const redisBin = findRedisExecutable();
 	try {
-		if (process.platform === 'win32') {
-			try {
-				execSync('net start redis', { stdio: 'ignore', windowsHide: true });
-			} catch {
-				try {
-					execSync('sc start redis', { stdio: 'ignore', windowsHide: true });
-				} catch {
-					// Fallback to spawning redis-server executable directly
-					const child = spawn('redis-server', [], { detached: true, stdio: 'ignore', windowsHide: true });
-					child.unref();
-				}
-			}
-		} else {
-			try {
-				execSync('service redis start || systemctl start redis || redis-server --daemonize yes', {
-					stdio: 'ignore'
-				});
-			} catch {
-				const child = spawn('redis-server', [], { detached: true, stdio: 'ignore' });
-				child.unref();
-			}
-		}
+		const child = spawn(redisBin, [], {
+			cwd: redisBin.includes('\\') || redisBin.includes('/') ? resolve(redisBin, '..') : process.cwd(),
+			detached: true,
+			stdio: 'ignore',
+			windowsHide: true
+		});
+		child.unref();
 	} catch (err) {
-		Logger.error(`Failed to launch Redis process: ${err}`);
+		Logger.error(`Failed to launch Redis binary (${redisBin}): ${err}`);
 	}
 
 	const started = await waitForPort(host, port, 8000);
@@ -92,7 +98,7 @@ export async function ensureRedisRunning(): Promise<boolean> {
 		return true;
 	}
 
-	Logger.error(`Could not start Redis server on ${host}:${port}. Please ensure Redis is installed and running.`);
+	Logger.error(`Could not start Redis server on ${host}:${port}. Please ensure Redis is installed.`);
 	return false;
 }
 
@@ -113,7 +119,6 @@ export async function ensureLavaLinkRunning(): Promise<boolean> {
 
 	Logger.warn(`LavaLink server is not running on ${host}:${port}. Attempting to start local LavaLink process...`);
 
-	// Search candidate paths for Lavalink.jar
 	const candidates = [
 		resolve(process.cwd(), 'Lavalink.jar'),
 		resolve(process.cwd(), '../../Lavalink.jar'),
