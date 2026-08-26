@@ -4,6 +4,20 @@ Administrative commands — server owner or admin only.
 
 ## Commands
 
+### `/set`
+Unified server configuration command.
+- **Permission**: `MANAGE_GUILD`
+- **Subcommands**:
+  - `volume` — Set default music volume (0-150)
+  - `autorole` — Auto-assign role for new members
+  - `logchannel` — Set server log channel
+  - `logging` — Toggle server logging on/off
+  - `command` — Enable/disable a command for the server
+  - `twitch channel` — Set Twitch alert channel
+  - `twitch add` — Track a Twitch streamer
+  - `twitch remove` — Stop tracking a Twitch streamer
+  - `twitch list` — List tracked Twitch streamers
+
 ### `/autorole`
 Sets a role to automatically assign to new members.
 - **Permission**: `MANAGE_GUILD`

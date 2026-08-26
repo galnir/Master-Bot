@@ -2,7 +2,7 @@ import { ApplyOptions } from '@sapphire/decorators';
 import { Command } from '@sapphire/framework';
 import { container } from '@sapphire/framework';
 import { EmbedBuilder, PermissionFlagsBits } from 'discord.js';
-import { trpcNode } from '../../../trpc';
+import { trpcNode } from '../../trpc';
 
 @ApplyOptions<Command.Options>({
 	name: 'set',
@@ -506,7 +506,7 @@ export class SetCommand extends Command {
 			}
 
 			// Add to Twitch notify list on client
-			const { notify } = await import('../../../lib/twitch/notifyChannels.js');
+			const { notify } = await import('../../lib/twitch/notifyChannels.js');
 
 			if (client.twitch.notifyList[user.id]) {
 				client.twitch.notifyList[user.id].sendTo = [
