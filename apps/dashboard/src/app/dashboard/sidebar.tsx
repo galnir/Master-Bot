@@ -9,7 +9,9 @@ import {
 	Music,
 	BookOpen,
 	HelpCircle,
-	ArrowLeft
+	ArrowLeft,
+	FileText,
+	Mic
 } from 'lucide-react';
 import { useGuildPermissions } from './[server_id]/permissions-context';
 
@@ -29,6 +31,12 @@ const adminLinks = [
 		href: 'welcome-message',
 		label: 'Welcome Message',
 		icon: MessageCircle,
+		needsManageServer: true
+	},
+	{
+		href: 'hub',
+		label: 'Voice Hub',
+		icon: Mic,
 		needsManageServer: true
 	},
 	{ href: 'queue', label: 'Music Queue', icon: Music, needsDJ: true }
@@ -89,6 +97,18 @@ export default function Sidebar() {
 						{link.label}
 					</Link>
 				))}
+
+				<Link
+					href="/dashboard/logs"
+					className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+						pathname === '/dashboard/logs'
+							? 'bg-[#5865F2] text-white'
+							: 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+					}`}
+				>
+					<FileText size={18} />
+					System Logs
+				</Link>
 
 				{(perms.hasManageServer || perms.hasDJRole) && (
 					<>
