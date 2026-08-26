@@ -5,7 +5,7 @@
 	"types": "./index.ts",
 	"license": "ISC",
 	"scripts": {
-		"clean": "rm -rf .turbo node_modules",
+		"clean": "turbo clean",
 		"lint": "eslint .",
 		"lint:fix": "pnpm lint --fix",
 		"type-check": "tsc --noEmit"

@@ -9,7 +9,7 @@
 	"scripts": {
 		"build": "pnpm with-env tsc && pnpm copy-scripts",
 		"watch": "tsc --watch",
-		"copy-scripts": "pnpx ncp ./scripts ./dist/ && pnpx ncp ./src/resources ./dist/resources",
+		"copy-scripts": "node -e \"require('fs').cpSync('./scripts', './dist/scripts', {recursive: true}); require('fs').cpSync('./src/resources', './dist/resources', {recursive: true});\"",
 		"start": "pnpm with-env node dist/index.js",
 		"with-env": "dotenv -e ../../.env --"
 	},

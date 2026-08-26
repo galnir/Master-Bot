@@ -4,7 +4,7 @@
 	"private": true,
 	"scripts": {
 		"build": "pnpm with-env next build",
-		"clean": "git clean -xdf .next .turbo node_modules",
+		"clean": "turbo clean",
 		"lint": "dotenv -v SKIP_ENV_VALIDATION=1 next lint",
 		"lint:fix": "pnpm lint --fix",
 		"start": "pnpm with-env next start",
