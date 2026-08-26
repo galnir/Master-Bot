@@ -144,6 +144,46 @@ export class SetCommand extends Command {
 								.setDescription('Delete the Join-to-Create voice channel hub')
 						)
 				)
+				.addSubcommandGroup(group =>
+					group
+						.setName('welcome')
+						.setDescription('Welcome message settings')
+						.addSubcommand(sub =>
+							sub
+								.setName('message')
+								.setDescription('Set the welcome message text')
+								.addStringOption(opt =>
+									opt
+										.setName('text')
+										.setDescription('Welcome message text (4-100 chars)')
+										.setMinLength(4)
+										.setMaxLength(100)
+										.setRequired(true)
+								)
+						)
+						.addSubcommand(sub =>
+							sub
+								.setName('channel')
+								.setDescription('Set the text channel for welcome messages')
+								.addChannelOption(opt =>
+									opt
+										.setName('channel')
+										.setDescription('The channel for welcome messages (leave empty to disable)')
+										.setRequired(false)
+								)
+						)
+						.addSubcommand(sub =>
+							sub
+								.setName('toggle')
+								.setDescription('Enable or disable welcome messages')
+								.addBooleanOption(opt =>
+									opt
+										.setName('enabled')
+										.setDescription('Enable or disable welcome messages')
+										.setRequired(true)
+								)
+						)
+				)
 		);
 	}
 
@@ -189,6 +229,17 @@ export class SetCommand extends Command {
 					return this.setupHub(interaction);
 				case 'delete':
 					return this.deleteHub(interaction);
+			}
+		}
+
+		if (group === 'welcome') {
+			switch (sub) {
+				case 'message':
+					return this.setWelcomeMessage(interaction);
+				case 'channel':
+					return this.setWelcomeChannel(interaction);
+				case 'toggle':
+					return this.toggleWelcome(interaction);
 			}
 		}
 
@@ -758,6 +809,107 @@ export class SetCommand extends Command {
 			return interaction.editReply({
 				content: ':x: Failed to delete Voice Channel Hub or no hub was currently configured.'
 			});
+		}
+	}
+
+	private async setWelcomeMessage(interaction: Command.ChatInputCommandInteraction) {
+		const guild = interaction.guild;
+		if (!guild) return;
+
+		const message = interaction.options.getString('text', true);
+
+		try {
+			await trpcNode.welcome.setMessage.mutate({
+				guildId: guild.id,
+				message
+			});
+
+			const embed = new EmbedBuilder()
+				.setTitle('Welcome Message Set')
+				.setColor(0x57f287)
+				.setDescription(`Welcome message text updated to:\n\n> ${message}`)
+				.setTimestamp();
+
+			return interaction.reply({ embeds: [embed] });
+		} catch {
+			return interaction.reply({ content: ':x: Failed to set welcome message.', ephemeral: true });
+		}
+	}
+
+	private async setWelcomeChannel(interaction: Command.ChatInputCommandInteraction) {
+		const guild = interaction.guild;
+		if (!guild) return;
+
+		const channelOption = interaction.options.getChannel('channel');
+
+		try {
+			if (!channelOption) {
+				await trpcNode.welcome.setChannel.mutate({
+					guildId: guild.id,
+					channelId: ''
+				});
+
+				const embed = new EmbedBuilder()
+					.setTitle('Welcome Channel Disabled')
+					.setColor(0xed4245)
+					.setDescription('Welcome message channel has been cleared.')
+					.setTimestamp();
+
+				return interaction.reply({ embeds: [embed] });
+			}
+
+			const channel = guild.channels.cache.get(channelOption.id);
+			if (!channel || !channel.isTextBased()) {
+				return interaction.reply({
+					content: ':x: Please select a text channel.',
+					ephemeral: true
+				});
+			}
+
+			await trpcNode.welcome.setChannel.mutate({
+				guildId: guild.id,
+				channelId: channelOption.id
+			});
+
+			const embed = new EmbedBuilder()
+				.setTitle('Welcome Channel Set')
+				.setColor(0x57f287)
+				.addFields(
+					{ name: 'Channel', value: `<#${channelOption.id}>`, inline: true },
+					{ name: 'Server', value: guild.name, inline: true }
+				)
+				.setTimestamp();
+
+			return interaction.reply({ embeds: [embed] });
+		} catch {
+			return interaction.reply({ content: ':x: Failed to set welcome channel.', ephemeral: true });
+		}
+	}
+
+	private async toggleWelcome(interaction: Command.ChatInputCommandInteraction) {
+		const guild = interaction.guild;
+		if (!guild) return;
+
+		const enabled = interaction.options.getBoolean('enabled', true);
+
+		try {
+			await trpcNode.welcome.toggle.mutate({
+				guildId: guild.id,
+				status: enabled
+			});
+
+			const embed = new EmbedBuilder()
+				.setTitle(enabled ? 'Welcome Messages Enabled' : 'Welcome Messages Disabled')
+				.setColor(enabled ? 0x57f287 : 0xed4245)
+				.addFields(
+					{ name: 'Status', value: enabled ? 'Enabled' : 'Disabled', inline: true },
+					{ name: 'Server', value: guild.name, inline: true }
+				)
+				.setTimestamp();
+
+			return interaction.reply({ embeds: [embed] });
+		} catch {
+			return interaction.reply({ content: ':x: Failed to toggle welcome messages.', ephemeral: true });
 		}
 	}
 }

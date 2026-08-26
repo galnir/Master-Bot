@@ -13,6 +13,9 @@ Unified server configuration command.
   - `logchannel` — Set server log channel
   - `logging` — Toggle server logging on/off
   - `command` — Enable/disable a command for the server
+  - `welcome message` — Set custom welcome message text (4-100 chars)
+  - `welcome channel` — Set text channel for welcome messages
+  - `welcome toggle` — Enable/disable welcome messages
   - `hub setup` — Set up Join-to-Create voice channel hub
   - `hub delete` — Remove Join-to-Create voice channel hub
   - `twitch channel` — Set Twitch alert channel
