@@ -123,6 +123,27 @@ export class SetCommand extends Command {
 								.setDescription('Show all tracked Twitch streamers')
 						)
 				)
+				.addSubcommandGroup(group =>
+					group
+						.setName('hub')
+						.setDescription('Voice Channel Hub (Join-to-Create) settings')
+						.addSubcommand(sub =>
+							sub
+								.setName('setup')
+								.setDescription('Set up Join-to-Create temporary voice channel hub')
+								.addStringOption(opt =>
+									opt
+										.setName('category')
+										.setDescription('Category name for temporary channels (default: Temporary Channels)')
+										.setRequired(false)
+								)
+						)
+						.addSubcommand(sub =>
+							sub
+								.setName('delete')
+								.setDescription('Delete the Join-to-Create voice channel hub')
+						)
+				)
 		);
 	}
 
@@ -159,6 +180,15 @@ export class SetCommand extends Command {
 					return this.removeTwitchStreamer(interaction);
 				case 'list':
 					return this.listTwitchStreamers(interaction);
+			}
+		}
+
+		if (group === 'hub') {
+			switch (sub) {
+				case 'setup':
+					return this.setupHub(interaction);
+				case 'delete':
+					return this.deleteHub(interaction);
 			}
 		}
 
@@ -673,6 +703,61 @@ export class SetCommand extends Command {
 			return interaction.reply({ embeds: [embed] });
 		} catch {
 			return interaction.reply({ content: ':x: Failed to fetch streamer list.', ephemeral: true });
+		}
+	}
+
+	private async setupHub(interaction: Command.ChatInputCommandInteraction) {
+		const guild = interaction.guild;
+		if (!guild) return;
+
+		const categoryName = interaction.options.getString('category') || 'Temporary Channels';
+		await interaction.deferReply();
+
+		try {
+			await trpcNode.hub.create.mutate({
+				guildId: guild.id,
+				name: categoryName
+			});
+
+			const embed = new EmbedBuilder()
+				.setTitle('Voice Channel Hub Created')
+				.setColor(0x57f287)
+				.setDescription(
+					`Voice channel hub has been created under category **${categoryName}**!\n\n` +
+					`Users joining the **Join To Create** channel will automatically get a private voice channel created for them.`
+				)
+				.setTimestamp();
+
+			return interaction.editReply({ embeds: [embed] });
+		} catch (error) {
+			return interaction.editReply({
+				content: ':x: Failed to create Voice Channel Hub. Please ensure the bot has channel management permissions.'
+			});
+		}
+	}
+
+	private async deleteHub(interaction: Command.ChatInputCommandInteraction) {
+		const guild = interaction.guild;
+		if (!guild) return;
+
+		await interaction.deferReply();
+
+		try {
+			await trpcNode.hub.delete.mutate({
+				guildId: guild.id
+			});
+
+			const embed = new EmbedBuilder()
+				.setTitle('Voice Channel Hub Deleted')
+				.setColor(0xed4245)
+				.setDescription('The Voice Channel Hub category and Join-to-Create channel have been removed.')
+				.setTimestamp();
+
+			return interaction.editReply({ embeds: [embed] });
+		} catch (error) {
+			return interaction.editReply({
+				content: ':x: Failed to delete Voice Channel Hub or no hub was currently configured.'
+			});
 		}
 	}
 }

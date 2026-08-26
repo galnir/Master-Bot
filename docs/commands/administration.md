@@ -13,6 +13,8 @@ Unified server configuration command.
   - `logchannel` — Set server log channel
   - `logging` — Toggle server logging on/off
   - `command` — Enable/disable a command for the server
+  - `hub setup` — Set up Join-to-Create voice channel hub
+  - `hub delete` — Remove Join-to-Create voice channel hub
   - `twitch channel` — Set Twitch alert channel
   - `twitch add` — Track a Twitch streamer
   - `twitch remove` — Stop tracking a Twitch streamer
