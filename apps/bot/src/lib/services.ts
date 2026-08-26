@@ -15,7 +15,7 @@ export function isLocalHost(host: string): boolean {
 	);
 }
 
-export async function isPortOpen(host: string, port: number, timeout = 1500): Promise<boolean> {
+function checkSinglePort(host: string, port: number, timeout = 1500): Promise<boolean> {
 	return new Promise((resolve) => {
 		const socket = new net.Socket();
 		let status = false;
@@ -40,6 +40,19 @@ export async function isPortOpen(host: string, port: number, timeout = 1500): Pr
 
 		socket.connect(port, host);
 	});
+}
+
+export async function isPortOpen(host: string, port: number, timeout = 1500): Promise<boolean> {
+	if (isLocalHost(host)) {
+		const targets = Array.from(new Set(['127.0.0.1', host, '::1']));
+		for (const target of targets) {
+			const open = await checkSinglePort(target, port, timeout);
+			if (open) return true;
+		}
+		return false;
+	}
+
+	return checkSinglePort(host, port, timeout);
 }
 
 export async function waitForPort(host: string, port: number, maxWaitMs = 10000): Promise<boolean> {
