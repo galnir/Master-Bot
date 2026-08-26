@@ -20,7 +20,6 @@ body:
         - NextAuth & Sessions (packages/auth)
         - Prisma DB Schema & ORM (packages/db)
         - Lavalink Audio Engine
-        - Python CLI Infrastructure (_scripts)
         - Other / General
     validations:
       required: true
@@ -58,7 +57,7 @@ body:
       placeholder: |
         - Operating System: Windows 11 / Linux / macOS
         - Node.js Version: v20.x
-        - Component: Bot / Dashboard / Lavalink
+        - Service: Bot / Dashboard / Lavalink
     validations:
       required: false
   - type: textarea
