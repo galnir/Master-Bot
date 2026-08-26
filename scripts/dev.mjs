@@ -2,7 +2,7 @@ import { spawn, execSync } from 'child_process';
 import { createWriteStream } from 'fs';
 import { join } from 'path';
 import { createInterface } from 'readline';
-import { PATHS, PORTS, ENV, loadPids, savePids, ensureLogsDir, freePort } from './helpers.mjs';
+import { PATHS, PORTS, ENV, loadPids, savePids, ensureLogsDir, freePort, isPortInUse } from './helpers.mjs';
 
 ensureLogsDir();
 
