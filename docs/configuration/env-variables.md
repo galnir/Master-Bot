@@ -39,6 +39,7 @@ cp .env.example .env
 | `SPOTIFY_CLIENT_SECRET` | Spotify API client secret | Same as above |
 | `KLIPY_API` | Klipy API key for GIFs | `/gif`, `/anime`, `/cat`, etc. |
 | `GENIUS_API` | Genius API key for lyrics | `/lyrics` command |
+| `NEWS_API` | NewsAPI key for world news | `/world-news` command |
 | `TWITCH_CLIENT_ID` | Twitch app client ID | Stream alerts, IGDB search |
 | `TWITCH_CLIENT_SECRET` | Twitch app client secret | Stream alerts |
 | `IGDB_CLIENT_ID` | IGDB API client ID (uses Twitch) | `/game` command |

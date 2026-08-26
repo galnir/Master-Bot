@@ -78,7 +78,7 @@ Master-Bot/
 | **GIFs** | `/gif`, `/anime`, `/amongus`, `/cat`, `/doggo`, `/jojo`, `/gintama`, `/baka`, `/hug`, `/pat`, `/slap`, `/waifu` |
 | **Twitch** | `/game`, `/set twitch` |
 | **Administration** | `/set` (unified server settings: volume, autorole, logchannel, logging, command toggle, twitch alerts) |
-| **Other** | `/help` |
+| **Other** | `/help`, `/world-news` |
 
 See [docs/commands/](docs/commands/index.md) for full command details and usage.
 
