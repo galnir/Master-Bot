@@ -11,6 +11,9 @@ const DEFAULT_WELCOME_MESSAGE = "Welcome to **{server}**, {user}! We're glad to 
 export class GuildMemberListener extends Listener {
 	public override async run(member: GuildMember): Promise<void> {
 		try {
+			// Do not send welcome messages for bot users
+			if (member.user.bot) return;
+
 			const guildQuery = await trpcNode.guild.getGuild.query({
 				id: member.guild.id
 			});
