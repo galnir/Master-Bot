@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Master-Bot Upstream Documentation
+  - name: Master-Bot Documentation
     url: https://github.com/galnir/Master-Bot#readme
-    about: Read upstream Master-Bot documentation before filing an issue.
-  - name: Master-Bot Upstream Issues & Discussions
+    about: Read Master-Bot documentation before filing an issue.
+  - name: Master-Bot Issues & Discussions
     url: https://github.com/galnir/Master-Bot/issues
-    about: Search existing upstream issues or open a new issue on galnir/Master-Bot.
+    about: Search existing issues or open a new issue for Master-Bot.
