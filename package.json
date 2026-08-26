@@ -13,6 +13,7 @@
 		"db:push": "turbo db:push db:generate",
 		"db:studio": "pnpm -F db dev",
 		"dev": "node scripts/dev.mjs",
+		"start": "node scripts/start.mjs",
 		"start:lavalink": "node scripts/start-lavalink.mjs",
 		"start:bot": "node scripts/start-bot.mjs",
 		"start:dashboard": "node scripts/start-dashboard.mjs",

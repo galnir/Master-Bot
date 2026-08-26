@@ -26,7 +26,10 @@ cp .env.example .env
 cp application.yml.example Lavalink/application.yml
 # Edit .env with your tokens
 
-# Start everything (LavaLink + Bot + Dashboard)
+# Production mode (builds & runs all services in production):
+pnpm start
+
+# Development mode (runs with hot reload & watching):
 pnpm dev
 ```
 
