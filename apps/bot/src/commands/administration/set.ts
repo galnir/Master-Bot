@@ -15,7 +15,7 @@ export class SetCommand extends Command {
 			builder
 				.setName(this.name)
 				.setDescription(this.description)
-				.setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+				.setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
 				.addSubcommand(sub =>
 					sub
 						.setName('volume')

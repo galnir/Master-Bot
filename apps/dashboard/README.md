@@ -20,6 +20,8 @@ Web dashboard for Master-Bot built with Next.js 15, React 19, tRPC, Prisma, and 
 - Guild overview with stats (volume, welcome messages, disabled commands, etc.)
 - Command management (enable/disable bot commands per server)
 - Welcome message configuration
+- Voice Channel Hub management (Join-to-Create temporary voice channels)
+- System Logs viewer (live logs for LavaLink, bot, and dashboard)
 - Music queue management (view, skip, remove, reorder tracks)
 - Command reference and FAQ pages
 

@@ -6,7 +6,7 @@ Administrative commands — server owner or admin only.
 
 ### `/set`
 Unified server configuration command.
-- **Permission**: `MANAGE_GUILD`
+- **Permission**: `Administrator`
 - **Subcommands**:
   - `volume` — Set default music volume (0-150)
   - `autorole` — Auto-assign role for new members
