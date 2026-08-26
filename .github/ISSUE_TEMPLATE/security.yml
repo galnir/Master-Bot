@@ -1,5 +1,5 @@
 name: Security Vulnerability
-description: Report a security issue or dependency vulnerability
+description: Report a security issue or dependency vulnerability in Master-Bot
 title: "[Security]: "
 labels: ["security"]
 assignees: []
@@ -7,7 +7,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Report security vulnerabilities or dependency risks responsibly.
+        Report security vulnerabilities or dependency risks in **Master-Bot** responsibly.
   - type: input
     id: vulnerability_type
     attributes:
@@ -20,7 +20,7 @@ body:
     id: description
     attributes:
       label: Vulnerability Details & Impact
-      description: Provide a technical explanation of the vulnerability and its potential impact.
+      description: Provide a technical explanation of the vulnerability and its potential impact on Master-Bot.
     validations:
       required: true
   - type: textarea

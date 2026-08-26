@@ -1,5 +1,5 @@
 name: Code Cleanup & Refactor Task
-description: Track technical debt, refactoring, performance optimization, or code cleanup
+description: Track technical debt, refactoring, performance optimization, or code cleanup in Master-Bot
 title: "[Refactor]: "
 labels: ["refactor", "tech-debt"]
 assignees: []
@@ -7,13 +7,21 @@ body:
   - type: markdown
     attributes:
       value: |
-        Use this template for code cleanup, structural refactoring, performance work, or maintenance tasks.
-  - type: input
+        Use this template for code cleanup, structural refactoring, performance work, or maintenance in **Master-Bot**.
+  - type: dropdown
     id: component
     attributes:
       label: Target Component / Module
-      description: Which package, module, or service is being refactored? (e.g. apps/bot/src/trpc.ts)
-      placeholder: packages/api/src/routers/guild.ts
+      description: Select the Master-Bot component to refactor
+      options:
+        - Discord Bot (apps/bot)
+        - Web Dashboard (apps/dashboard)
+        - tRPC API (packages/api)
+        - NextAuth & Sessions (packages/auth)
+        - Prisma DB Schema & ORM (packages/db)
+        - Lavalink Audio Engine
+        - Python CLI Infrastructure (_scripts)
+        - Other / General
     validations:
       required: true
   - type: textarea

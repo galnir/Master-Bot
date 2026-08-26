@@ -1,5 +1,5 @@
 name: Feature Request
-description: Propose a new feature, enhancement, or capability
+description: Propose a new feature, enhancement, or capability for Master-Bot
 title: "[Feature]: "
 labels: ["enhancement"]
 assignees: []
@@ -7,7 +7,23 @@ body:
   - type: markdown
     attributes:
       value: |
-        Have an idea for a new feature or improvement? Fill out the form below!
+        Have an idea for a new feature or improvement for **Master-Bot**? Fill out the form below!
+  - type: dropdown
+    id: component
+    attributes:
+      label: Target Component / Module
+      description: Select the Master-Bot component this feature applies to
+      options:
+        - Discord Bot (apps/bot)
+        - Web Dashboard (apps/dashboard)
+        - tRPC API (packages/api)
+        - NextAuth & Sessions (packages/auth)
+        - Prisma DB Schema & ORM (packages/db)
+        - Lavalink Audio Engine
+        - Python CLI Infrastructure (_scripts)
+        - Other / General
+    validations:
+      required: true
   - type: textarea
     id: problem
     attributes:
@@ -21,7 +37,7 @@ body:
     attributes:
       label: Proposed Solution
       description: Describe the solution or feature you would like implemented.
-      placeholder: Describe how it should work...
+      placeholder: Describe how it should work in Master-Bot...
     validations:
       required: true
   - type: textarea

@@ -1,5 +1,5 @@
 name: Documentation Update
-description: Report documentation gaps, broken links, or suggest guide improvements
+description: Report documentation gaps, broken links, or suggest guide improvements for Master-Bot
 title: "[Docs]: "
 labels: ["documentation"]
 assignees: []
@@ -7,20 +7,20 @@ body:
   - type: markdown
     attributes:
       value: |
-        Help us keep our documentation accurate and up to date!
+        Help us keep **Master-Bot** documentation accurate and up to date!
   - type: input
     id: doc_location
     attributes:
       label: Document Path or URL
-      description: Which file or section needs changes? (e.g. docs/configuration/env-variables.md)
-      placeholder: docs/architecture/bot.md
+      description: Which file or section needs changes? (e.g. README.md or docs/architecture/...)
+      placeholder: README.md
     validations:
       required: true
   - type: textarea
     id: issue_description
     attributes:
       label: Issue Description
-      description: What is inaccurate, missing, or unclear in the current documentation?
+      description: What is inaccurate, missing, or unclear in the current Master-Bot documentation?
     validations:
       required: true
   - type: textarea
