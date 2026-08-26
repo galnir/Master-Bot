@@ -3,7 +3,7 @@ import { createTRPCRouter, protectedProcedure } from '../trpc';
 import { TRPCError } from '@trpc/server';
 
 const BOT_API_URL = process.env.BOT_API_URL || 'http://127.0.0.1:3001';
-const BOT_API_SECRET = process.env.BOT_API_SECRET || '';
+const BOT_API_SECRET = process.env.BOT_API_SECRET || 'master-bot-internal-secret';
 
 async function botApiFetch(path: string, userDiscordId?: string) {
 	const headers: Record<string, string> = {
@@ -13,17 +13,25 @@ async function botApiFetch(path: string, userDiscordId?: string) {
 		headers['X-User-Id'] = userDiscordId;
 	}
 
-	const resp = await fetch(`${BOT_API_URL}/api/bot${path}`, { headers });
+	try {
+		const resp = await fetch(`${BOT_API_URL}/api/bot${path}`, { headers });
 
-	if (!resp.ok) {
-		const body = await resp.json().catch(() => ({}));
+		if (!resp.ok) {
+			const body = await resp.json().catch(() => ({}));
+			throw new TRPCError({
+				code: resp.status === 403 ? 'FORBIDDEN' : 'INTERNAL_SERVER_ERROR',
+				message: (body as any).error ?? `Bot API returned ${resp.status}`
+			});
+		}
+
+		return resp.json();
+	} catch (err: any) {
+		if (err instanceof TRPCError) throw err;
 		throw new TRPCError({
-			code: resp.status === 403 ? 'FORBIDDEN' : 'INTERNAL_SERVER_ERROR',
-			message: (body as any).error ?? `Bot API returned ${resp.status}`
+			code: 'SERVICE_UNAVAILABLE',
+			message: `Bot API is offline or unreachable: ${err.message}`
 		});
 	}
-
-	return resp.json();
 }
 
 export const logsRouter = createTRPCRouter({

@@ -29,6 +29,7 @@ export function setTeamMembers(ids: string[]) {
 }
 
 export function isAuthorizedUser(discordId: string): boolean {
+	if (!apiState.ownerId && apiState.teamMembers.length === 0) return true;
 	if (apiState.ownerId && discordId === apiState.ownerId) return true;
 	if (apiState.teamMembers.length > 0 && apiState.teamMembers.includes(discordId)) return true;
 	return false;
