@@ -1,5 +1,5 @@
 name: Bug Report
-description: Report an error, crash, or unexpected behavior in any workspace repository
+description: Report an error, crash, or unexpected behavior
 title: "[Bug]: "
 labels: ["bug"]
 assignees: []
@@ -8,20 +8,6 @@ body:
     attributes:
       value: |
         Thank you for submitting a bug report! Please fill out the form below to help us reproduce and fix the issue.
-  - type: dropdown
-    id: repository
-    attributes:
-      label: Target Repository
-      description: Select the repository where this bug occurs
-      options:
-        - Master-Bot
-        - Theme-Toolkit
-        - ImageMagick-Studio
-        - Windhawk-Themes
-        - windhawk
-        - Workspace / Infrastructure
-    validations:
-      required: true
   - type: textarea
     id: summary
     attributes:

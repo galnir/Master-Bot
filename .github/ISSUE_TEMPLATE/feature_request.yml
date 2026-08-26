@@ -8,20 +8,6 @@ body:
     attributes:
       value: |
         Have an idea for a new feature or improvement? Fill out the form below!
-  - type: dropdown
-    id: repository
-    attributes:
-      label: Target Repository
-      description: Select the repository for this feature request
-      options:
-        - Master-Bot
-        - Theme-Toolkit
-        - ImageMagick-Studio
-        - Windhawk-Themes
-        - windhawk
-        - Workspace / Infrastructure
-    validations:
-      required: true
   - type: textarea
     id: problem
     attributes:
