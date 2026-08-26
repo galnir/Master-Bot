@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Master-Bot Documentation
-    url: https://github.com/PhantomNimbi/Master-Bot#readme
-    about: Read our documentation before filing an issue.
-  - name: Antigravity Agent & Rule Specs
-    url: https://github.com/PhantomNimbi/Master-Bot
-    about: Review workspace rules, Python CLI infrastructure, and agent skill guides.
+  - name: Master-Bot Upstream Documentation
+    url: https://github.com/galnir/Master-Bot#readme
+    about: Read upstream Master-Bot documentation before filing an issue.
+  - name: Master-Bot Upstream Issues & Discussions
+    url: https://github.com/galnir/Master-Bot/issues
+    about: Search existing upstream issues or open a new issue on galnir/Master-Bot.
