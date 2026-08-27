@@ -4,7 +4,7 @@ import {
 	ApplicationCommandRegistries,
 	RegisterBehavior
 } from '@sapphire/framework';
-import { ActivityType } from 'discord.js';
+import { ActivityType, Events } from 'discord.js';
 import Logger from './lib/logger';
 import { notify } from './lib/twitch/notifyChannels';
 import { trpcNode } from './trpc';
@@ -87,7 +87,7 @@ client.music.nodeManager.on('error', (node: any, error: any) => {
 	Logger.error(`LavaLink node "${node.id}" error: ${error.message}`);
 });
 
-client.on('ready', async () => {
+client.on(Events.ClientReady, async () => {
 	Logger.info(`Logged in as ${client.user?.tag}. Commands registered globally.`);
 
 	// Sync all guilds from cache into the DB so the dashboard knows which servers the bot is in
