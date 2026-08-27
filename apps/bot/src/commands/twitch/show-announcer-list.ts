@@ -3,6 +3,7 @@ import { Command, CommandOptions, container } from '@sapphire/framework';
 import { EmbedBuilder } from 'discord.js';
 import { PaginatedFieldMessageEmbed } from '@sapphire/discord.js-utilities';
 import { trpcNode } from '../../trpc';
+import { getApiKey } from '../../lib/apiKeyManager';
 import { MessageChannel } from '../../lib/structures/ExtendedClient';
 
 @ApplyOptions<CommandOptions>({
@@ -89,7 +90,7 @@ export class ShowAnnouncerListCommand extends Command {
 	public override registerApplicationCommands(
 		registry: Command.Registry
 	): void {
-		if (!process.env.TWITCH_CLIENT_ID || !process.env.TWITCH_CLIENT_SECRET) {
+		if (!getApiKey('twitch-client-id') || !getApiKey('twitch-client-secret')) {
 			return;
 		}
 

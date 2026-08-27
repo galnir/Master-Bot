@@ -19,8 +19,8 @@ lavalink:
   server:
     password: "youshallnotpass"   # Must match LAVA_PASS in .env
     sources:
-      youtube: false              # Disabled — YouTube support removed in favor of SoundCloud (scsearch:)
-      soundcloud: true
+      youtube: false              # Disabled — built-in source broken, use youtube-plugin instead
+      soundcloud: false           # Disabled — public API only returns 30s preview clips
       bandcamp: true
       vimeo: true
       nico: true
@@ -37,12 +37,33 @@ lavalink:
       rotation: true
       channelMix: true
       lowPass: true
-    playersTimeout: 300000       # 5 minutes — evict idle players
+    bufferDurationMs: 400       # 400ms opus packet buffer for Discord voice gateway
+    frameBufferDurationMs: 10000 # 10s audio frame buffer for smooth stream playback
+    opusEncodingQuality: 10     # Max Opus quality
+    resamplingQuality: HIGH     # High resampling fidelity
+    trackStuckThresholdMs: 30000 # 30s threshold before marking stream stuck
+    playersTimeout: 0           # Disabled server-side player eviction
 ```
 
 ## Plugins
 
-### LavaSrc (Spotify & SoundCloud Resolution)
+### YouTube Plugin (youtube-plugin)
+
+```yaml
+plugins:
+  youtube:
+    clients:
+      - TV              # Only OAuth-compatible client
+      - WEB
+      - WEBEMBEDDED
+      - ANDROID_VR
+    oauth:
+      enabled: true
+      # Set via `/set api youtube-oauth` — device flow on LavaLink start
+    cipherUrl: "https://cipher.kikkia.dev/"
+```
+
+### LavaSrc (Spotify & YouTube Resolution)
 
 ```yaml
   - dependency: "com.github.topi314.lavasrc:lavasrc-plugin:4.8.3"
@@ -51,8 +72,8 @@ lavalink:
 plugins:
   lavasrc:
     providers:
-      - "scsearch:\"%ISRC%\""     # Match by ISRC code on SoundCloud
-      - "scsearch:%QUERY%"         # Fallback to SoundCloud name search
+      - "ytsearch:\"%ISRC%\""     # Match by ISRC code on YouTube
+      - "ytsearch:%QUERY%"         # Fallback to YouTube name search
     sources:
       spotify: true
     spotify:
@@ -82,3 +103,8 @@ logging:
 ### Spotify tracks not found
 - Verify credentials are set as environment variables
 - Check LavaLink logs for `401 Unauthorized`
+
+### YouTube tracks not playing
+- Ensure YouTube OAuth is configured (`/set api youtube-oauth` in DM)
+- Check LavaLink logs for device code prompt
+- Verify cipherUrl is accessible from LavaLink server

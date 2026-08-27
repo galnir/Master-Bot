@@ -37,7 +37,12 @@ function info(msg) { console.log(fmt('start', msg)); }
 // Console shows only the start script's own messages.
 
 function shouldShowToConsole(name, line) {
-  // Never show process output in console — all goes to log files
+  if (name === 'lavalink') {
+    // Show OAuth device flow prompts so the host sees them immediately
+    if (/OAUTH|DO NOT AUTHORISE|google\.com\/device|enter code|refresh.token/i.test(line)) {
+      return true;
+    }
+  }
   return false;
 }
 
@@ -86,7 +91,7 @@ info('Bot built successfully.');
 
 // ── Free configured ports ─────────────────────────────────────
 info('Freeing configured ports...');
-if (PROD_ENV.LAVALINK_EXTERNAL !== 'true') await freePort(PORTS.lava);
+if (PROD_ENV.LAVA_EXTERNAL !== 'true') await freePort(PORTS.lava);
 await freePort(PORTS.dashboard);
 await freePort(PORTS.botApi);
 
@@ -97,7 +102,7 @@ if (!redisInUse) {
 	startService('redis', PATHS.redis, []);
 }
 
-if (PROD_ENV.LAVALINK_EXTERNAL !== 'true') {
+if (PROD_ENV.LAVA_EXTERNAL !== 'true') {
 	startService('lavalink', PATHS.java, ['-Xmx1G', '-jar', 'Lavalink.jar']);
 } else {
 	info('LavaLink external — skipping local launch');
@@ -115,7 +120,7 @@ savePids(pids);
 console.log('');
 console.log(`${GREEN}${BOLD}  Master-Bot (Production Mode)${RST} ${DIM}running${RST}`);
 console.log(`${DIM}  ─────────────────────────────────────────${RST}`);
-if (PROD_ENV.LAVALINK_EXTERNAL !== 'true') {
+if (PROD_ENV.LAVA_EXTERNAL !== 'true') {
   console.log(`  LavaLink   ${DIM}http://localhost:${PORTS.lava}${RST}`);
 }
 console.log(`  Dashboard  ${DIM}http://localhost:${PORTS.dashboard}${RST}`);

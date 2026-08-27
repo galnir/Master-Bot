@@ -29,10 +29,8 @@ Search for game information via IGDB (Internet Game Database).
    ```bash
    TWITCH_CLIENT_ID="your_client_id"
    TWITCH_CLIENT_SECRET="your_client_secret"
-   IGDB_CLIENT_ID="your_igdb_client_id"    # Same as Twitch
-   IGDB_CLIENT_SECRET="your_igdb_client_secret"  # Same as Twitch
    ```
-3. IGDB uses Twitch OAuth for authentication
+3. IGDB game search uses the same Twitch credentials automatically
 
 ## How Alerts Work
 

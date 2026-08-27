@@ -1,6 +1,6 @@
 # Getting a YouTube Data API Key
 
-Optional — enables YouTube search (`ytsearch`) and track resolution alongside the default SoundCloud search engine.
+Optional — provides YouTube search metadata for bot commands (e.g., video titles, thumbnails). YouTube is already the default search engine via the youtube-plugin; this key adds extra metadata capabilities.
 
 ## Steps
 
@@ -18,14 +18,19 @@ Optional — enables YouTube search (`ytsearch`) and track resolution alongside 
 YOUTUBE_API_KEY="your_api_key_here"
 ```
 
+Or via the bot (DM only):
+```
+/set api set youtube-api-key your_api_key_here
+```
+
 ## What It Enables
 
 With `YOUTUBE_API_KEY` configured:
-- Enables optional YouTube search (`ytsearch`) for song titles
-- Enables explicit YouTube URLs and playlist resolution
-- Provides fallback resolution for music metadata
+- Provides additional YouTube search metadata (video titles, thumbnails)
+- Enhances music command responses with richer metadata
 
 ## Notes
 
 - Google Cloud provides 10,000 free units per day for YouTube Data API v3
-- SoundCloud remains the primary default search engine out of the box
+- YouTube is already the default search engine via the youtube-plugin — this key is optional extra metadata
+- YouTube OAuth refresh token is set separately via `/set api youtube-oauth`

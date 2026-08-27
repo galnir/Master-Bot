@@ -8,7 +8,6 @@ Administrative commands — server owner or admin only.
 Unified server configuration command.
 - **Permission**: `Administrator`
 - **Subcommands**:
-  - `volume` — Set default music volume (0-150)
   - `autorole` — Auto-assign role for new members
   - `logchannel` — Set server log channel
   - `logging` — Toggle server logging on/off
@@ -22,6 +21,23 @@ Unified server configuration command.
   - `twitch add` — Track a Twitch streamer
   - `twitch remove` — Stop tracking a Twitch streamer
   - `twitch list` — List tracked Twitch streamers
+
+### `/api`
+Manage API keys for bot services (DM only, bot owner).
+- **Permission**: Bot owner, DM only
+- **Subcommands**:
+  - `set` — Set an API key for a service
+  - `get` — Check if a specific service is configured
+  - `list` — List all configured API keys
+  - `delete` — Remove an API key from the database
+  - `youtube-oauth` — Complete the YouTube OAuth flow
+
+### `/restart`
+Restart the bot or LavaLink server (DM only, bot owner).
+- **Permission**: Bot owner, DM only
+- **Subcommands**:
+  - `all` — Restart the entire bot (default: production mode)
+  - `lavalink` — Soft restart LavaLink (refresh node connection)
 
 ### `/autorole`
 Sets a role to automatically assign to new members.

@@ -1,6 +1,7 @@
 import { MessageChannel } from '../../lib/structures/ExtendedClient';
 import { ApplyOptions } from '@sapphire/decorators';
 import { Command, CommandOptions, container } from '@sapphire/framework';
+import { getApiKey } from '../../lib/apiKeyManager';
 import type { GuildChannel } from 'discord.js';
 import { isTextBasedChannel } from '@sapphire/discord.js-utilities';
 import { notify } from '../../lib/twitch/notifyChannels';
@@ -156,7 +157,7 @@ export class AddStreamerCommand extends Command {
 	public override registerApplicationCommands(
 		registry: Command.Registry
 	): void {
-		if (!process.env.TWITCH_CLIENT_ID || !process.env.TWITCH_CLIENT_SECRET) {
+		if (!getApiKey('twitch-client-id') || !getApiKey('twitch-client-secret')) {
 			return;
 		}
 

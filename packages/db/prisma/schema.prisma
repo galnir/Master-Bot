@@ -165,3 +165,9 @@ model QueueCommand {
 	processed Boolean  @default(false)
 	createdAt DateTime @default(now())
 }
+
+model BotSetting {
+	key       String   @id
+	value     String   @db.Text
+	updatedAt DateTime @updatedAt
+}

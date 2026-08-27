@@ -2,6 +2,7 @@ import { ApplyOptions } from '@sapphire/decorators';
 import { Command, CommandOptions, container } from '@sapphire/framework';
 import { EmbedBuilder } from 'discord.js';
 import Logger from '../../lib/logger';
+import { getApiKey } from '../../lib/apiKeyManager';
 
 @ApplyOptions<CommandOptions>({
 	name: 'twitch-status',
@@ -141,7 +142,7 @@ export class TwitchStatusCommand extends Command {
 	public override registerApplicationCommands(
 		registry: Command.Registry
 	): void {
-		if (!process.env.TWITCH_CLIENT_ID || !process.env.TWITCH_CLIENT_SECRET) {
+		if (!getApiKey('twitch-client-id') || !getApiKey('twitch-client-secret')) {
 			Logger.info('Twitch-Status-Command - Disabled');
 			return;
 		}

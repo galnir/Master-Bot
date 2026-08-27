@@ -1,4 +1,3 @@
-import { Time } from '@sapphire/time-utilities';
 import type { Message, MessageComponentInteraction } from 'discord.js';
 import { container } from '@sapphire/framework';
 import type { Queue } from './classes/Queue';
@@ -15,7 +14,6 @@ export default async function buttonsCollector(message: Message, song: Song) {
 	const collector = message.createMessageComponentCollector();
 	if (!channel) return;
 
-	const maxLimit = Time.Minute * 30;
 	let timer: NodeJS.Timeout | undefined;
 
 	collector.on('collect', async (i: MessageComponentInteraction) => {
@@ -30,12 +28,7 @@ export default async function buttonsCollector(message: Message, song: Song) {
 		if (i.customId === 'playPause') {
 			if (queue.paused) {
 				await queue.resume();
-				clearTimeout(client.leaveTimers[queue.guildID]!);
 			} else {
-				client.leaveTimers[queue.guildID] = setTimeout(async () => {
-					await channel.send(':zzz: Leaving due to inactivity');
-					await queue.leave();
-				}, maxLimit);
 				await queue.pause();
 			}
 

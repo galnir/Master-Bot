@@ -1,3 +1,4 @@
+import '@kaname-png/plugin-subcommands-advanced/register';
 import { ExtendedClient } from './lib/structures/ExtendedClient';
 import { env } from './env';
 import {
@@ -13,6 +14,7 @@ import { QueueStore } from './lib/music/classes/QueueStore';
 import { Song } from './lib/music/classes/Song';
 import Redis from 'ioredis';
 import { startBotApi } from './lib/botApi';
+import { loadApiKeys } from './lib/apiKeyManager';
 import { registerLoggingListeners } from './lib/logging/listeners';
 import { ensureAllRequiredServices } from './lib/services';
 
@@ -23,6 +25,8 @@ ApplicationCommandRegistries.setDefaultBehaviorWhenNotIdentical(
 async function runStartupTasks() {
 	// Verify and launch required local services if needed
 	await ensureAllRequiredServices();
+	// Load API keys from DB into memory (env vars are fallback)
+	await loadApiKeys();
 	// Auto DB push
 	try {
 		Logger.info('Running Prisma DB push...');
@@ -211,6 +215,13 @@ const main = async () => {
 					if (!result.commands.length) continue;
 
 					for (const cmd of result.commands) {
+						// Ignore stale commands older than 60 seconds
+						const cmdAgeMs = Date.now() - new Date(cmd.createdAt).getTime();
+						if (cmdAgeMs > 60000) {
+							await trpcNode.queue.markProcessed.mutate({ id: cmd.id });
+							continue;
+						}
+
 						const queue = client.queues.get(guildId);
 						if (!queue) {
 							await trpcNode.queue.markProcessed.mutate({ id: cmd.id });

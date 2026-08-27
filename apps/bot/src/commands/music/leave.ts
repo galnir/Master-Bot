@@ -9,7 +9,6 @@ import { container } from '@sapphire/framework';
 		'GuildOnly',
 		'isCommandDisabled',
 		'inVoiceChannel',
-		'playerIsPlaying',
 		'inPlayerVoiceChannel'
 	]
 })

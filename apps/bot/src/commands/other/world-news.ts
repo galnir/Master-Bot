@@ -8,6 +8,7 @@ import {
 	EmbedBuilder,
 	type ChatInputCommandInteraction
 } from 'discord.js';
+import { getApiKey } from '../../lib/apiKeyManager';
 
 interface NewsArticle {
 	source: { id: string | null; name: string };
@@ -81,7 +82,7 @@ export class WorldNewsCommand extends Command {
 	public override async chatInputRun(interaction: ChatInputCommandInteraction) {
 		await interaction.deferReply();
 
-		const apiKey = process.env.NEWS_API || process.env.NEWSAPI_KEY;
+		const apiKey = getApiKey('news-api');
 		if (!apiKey) {
 			const noKeyEmbed = new EmbedBuilder()
 				.setColor(0xe74c3c)

@@ -128,11 +128,6 @@ export async function ensureRedisRunning(): Promise<boolean> {
 }
 
 export async function ensureLavaLinkRunning(): Promise<boolean> {
-	if (process.env.LAVALINK_EXTERNAL === 'true') {
-		Logger.info('LAVALINK_EXTERNAL=true set — skipping local LavaLink auto-launch check');
-		return true;
-	}
-
 	const host = process.env.LAVA_HOST || '127.0.0.1';
 	const port = Number.parseInt(process.env.LAVA_PORT!) || 2333;
 
@@ -142,12 +137,7 @@ export async function ensureLavaLinkRunning(): Promise<boolean> {
 		return true;
 	}
 
-	if (!isLocalHost(host)) {
-		Logger.warn(`LavaLink server on remote host ${host}:${port} is offline — skipping local process spawn`);
-		return false;
-	}
-
-	Logger.warn(`LavaLink server is offline on local host ${host}:${port}. Spawning local LavaLink process...`);
+	Logger.warn(`LavaLink server is offline on ${host}:${port}. Spawning local LavaLink process...`);
 
 	const candidates = [
 		resolve(process.cwd(), 'Lavalink.jar'),

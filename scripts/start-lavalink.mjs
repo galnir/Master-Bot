@@ -3,7 +3,7 @@ import { openSync } from 'fs';
 import { join } from 'path';
 import { PATHS, ENV, loadPids, savePids, isRunning } from './helpers.mjs';
 
-if (ENV.LAVALINK_EXTERNAL === 'true') {
+if (ENV.LAVA_EXTERNAL === 'true') {
   console.log('LavaLink external — skipping local launch.');
   process.exit(0);
 }

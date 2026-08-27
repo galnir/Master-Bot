@@ -4,7 +4,7 @@ import { container } from '@sapphire/framework';
 import searchSong from '../../lib/music/searchSong';
 import type { Song } from '../../lib/music/classes/Song';
 import { trpcNode } from '../../trpc';
-import { GuildMember } from 'discord.js';
+import { GuildMember, MessageFlags } from 'discord.js';
 
 @ApplyOptions<CommandOptions>({
 	name: 'play',
@@ -81,9 +81,10 @@ export class PlayCommand extends Command {
 		const interactionMember = interaction.member?.user;
 
 		if (!interactionMember) {
-			return await interaction.followUp(
-				':x: Something went wrong! Please try again later'
-			);
+			return await interaction.followUp({
+				content: ':x: Something went wrong! Please try again later',
+				flags: MessageFlags.SuppressEmbeds
+			});
 		}
 
 		// music is used via client.queues below
@@ -93,7 +94,8 @@ export class PlayCommand extends Command {
 		// edge case - someone initiated the command but left the voice channel
 		if (!voiceChannel) {
 			return interaction.followUp({
-				content: ':x: You need to be in a voice channel to use this command!'
+				content: ':x: You need to be in a voice channel to use this command!',
+				flags: MessageFlags.SuppressEmbeds
 			});
 		}
 
@@ -117,10 +119,16 @@ export class PlayCommand extends Command {
 			const { playlist } = data;
 
 			if (!playlist) {
-				return await interaction.followUp(`:x: You have no such playlist!`);
+				return await interaction.followUp({
+					content: `:x: You have no such playlist!`,
+					flags: MessageFlags.SuppressEmbeds
+				});
 			}
 			if (!playlist.songs.length) {
-				return await interaction.followUp(`:x: **${query}** is empty!`);
+				return await interaction.followUp({
+					content: `:x: **${query}** is empty!`,
+					flags: MessageFlags.SuppressEmbeds
+				});
 			}
 
 			const { songs } = playlist;
@@ -129,7 +137,10 @@ export class PlayCommand extends Command {
 		} else {
 			const trackTuple = await searchSong(query, interaction.user);
 			if (!trackTuple[1].length) {
-				return await interaction.followUp({ content: trackTuple[0] as string }); // error
+				return await interaction.followUp({
+					content: trackTuple[0] as string,
+					flags: MessageFlags.SuppressEmbeds
+				});
 			}
 			message = trackTuple[0];
 			tracks.push(...trackTuple[1]);
@@ -142,11 +153,17 @@ export class PlayCommand extends Command {
 
 		const current = await queue.getCurrentTrack();
 		if (current) {
-			return await interaction.followUp({ content: message });
+			return await interaction.followUp({
+				content: message,
+				flags: MessageFlags.SuppressEmbeds
+			});
 		}
 
 		await queue.start();
 
-		return await interaction.followUp({ content: message });
+		return await interaction.followUp({
+			content: message,
+			flags: MessageFlags.SuppressEmbeds
+		});
 	}
 }

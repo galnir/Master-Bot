@@ -24,6 +24,7 @@ export class Song {
 	sourceName: string;
 	thumbnail: string;
 	added: number;
+	albumName?: string;
 
 	constructor(
 		track: string | Track,
@@ -49,6 +50,7 @@ export class Song {
 
 		if (typeof track !== 'string') {
 			const info = track.info;
+			const pluginInfo = (track as any).pluginInfo ?? {};
 			this.length = info.duration ?? (info as any).length ?? 0;
 			this.identifier = info.identifier;
 			this.author = info.author;
@@ -58,8 +60,13 @@ export class Song {
 			this.uri = info.uri;
 			this.isSeekable = info.isSeekable;
 			this.sourceName = info.sourceName;
+			this.albumName = pluginInfo.albumName ?? undefined;
+			// Album art from pluginInfo (LavaSrc) or track artworkUrl, otherwise none
+			this.thumbnail = pluginInfo.albumArtUrl
+				?? pluginInfo.artworkUrl
+				?? info.artworkUrl
+				?? '';
 		} else {
-			// Fallback for string tracks — minimal info
 			this.length = 0;
 			this.identifier = '';
 			this.author = '';
@@ -69,32 +76,7 @@ export class Song {
 			this.uri = '';
 			this.isSeekable = false;
 			this.sourceName = 'unknown';
-		}
-		// Thumbnails
-		switch (this.sourceName) {
-			case 'soundcloud': {
-				this.thumbnail =
-					'https://a-v2.sndcdn.com/assets/images/sc-icons/fluid-b4e7a64b8b.png';
-				break;
-			}
-			case 'vimeo': {
-				this.thumbnail = 'https://i.imgur.com/npxyTWi.png';
-				break;
-			}
-
-			case 'youtube': {
-				this.thumbnail = `https://img.youtube.com/vi/${this.identifier}/hqdefault.jpg`;
-				break;
-			}
-			case 'twitch': {
-				this.thumbnail = 'https://i.imgur.com/nO3f4jq.png';
-				break;
-			}
-
-			default: {
-				this.thumbnail = 'https://cdn.discordapp.com/embed/avatars/1.png';
-				break;
-			}
+			this.thumbnail = '';
 		}
 	}
 }

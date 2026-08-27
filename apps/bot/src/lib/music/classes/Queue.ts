@@ -11,6 +11,7 @@ import { trpcNode } from '../../../trpc';
 import Logger from '../../logger';
 // @ts-ignore - lavalink-client is ESM, project is CJS
 import type { Player } from 'lavalink-client';
+import { getLavalinkConfig } from '../playerInit';
 
 export enum LoopType {
 	None,
@@ -69,14 +70,18 @@ export class Queue {
 		return this.player?.voiceChannelId ?? null;
 	}
 
-	public createPlayer(voiceChannelId?: string, textChannelId?: string): Player {
-		if (this._player) return this._player;
-		const opts: any = { guildId: this.guildID };
-		if (voiceChannelId) opts.voiceChannelId = voiceChannelId;
-		if (textChannelId) opts.textChannelId = textChannelId;
-		this._player = this.client.music.createPlayer(opts);
-		return this._player;
-	}
+public createPlayer(voiceChannelId?: string, textChannelId?: string): Player {
+	if (this._player) return this._player;
+	const lavalinkConfig = getLavalinkConfig();
+	const opts: any = {
+		guildId: this.guildID,
+		...lavalinkConfig,
+	};
+	if (voiceChannelId) opts.voiceChannelId = voiceChannelId;
+	if (textChannelId) opts.textChannelId = textChannelId;
+	this._player = this.client.music.createPlayer(opts);
+	return this._player;
+}
 
 	public setPlayer(player: Player): void {
 		this._player = player;
@@ -101,14 +106,9 @@ export class Queue {
 			await player.play();
 		} catch (err) {
 			Logger.error(err);
-			// trackException handler will handle fallback for YouTube
-			// Only leave if it's not a YouTube source (no fallback available)
-			const song = np.song as Song;
-			const ytSources = ['youtube', 'ytmsearch', 'ytsearch'];
-			if (!ytSources.includes(song.sourceName)) {
-				await this.leave();
+			if (this.player?.queue.tracks.length) {
+				await this.next({ skipped: true });
 			}
-			// For YouTube sources, the trackException handler will fire
 		}
 
 		if (replaying) {
@@ -261,10 +261,6 @@ export class Queue {
 		if (await this.getEmbed()) {
 			await deletePlayerEmbed(this);
 		}
-		if (this.client.leaveTimers[this.guildID]) {
-			clearTimeout(this.client.leaveTimers[this.guildID]);
-			delete this.client.leaveTimers[this.guildID];
-		}
 
 		await player.disconnect();
 		await player.destroy('queue_leave');
@@ -348,8 +344,8 @@ export class Queue {
 			this.syncQueueToDB();
 			return result;
 		} else {
-			// If there was no entry, disconnect from the voice channel.
-			await this.leave();
+			// If there was no entry, stay connected in the voice channel (do not auto-leave)
+			player.queue.current = null;
 			this.client.emit('musicFinish', this, true);
 			this.syncQueueToDB();
 			return false;

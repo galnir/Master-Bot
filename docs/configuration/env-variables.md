@@ -24,13 +24,10 @@ cp .env.example .env
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `LAVA_HOST` | LavaLink server host | `localhost` |
+| `LAVA_HOST` | LavaLink server host | `127.0.0.1` |
 | `LAVA_PORT` | LavaLink server port | `2333` |
 | `LAVA_PASS` | LavaLink server password | `youshallnotpass` |
 | `LAVA_SECURE` | Use secure WebSocket to LavaLink | `false` |
-| `LAVALINK_EXTERNAL` | Set `true` if LavaLink runs externally (skips local launch) | `false` |
-| `REDIS_EXTERNAL` | Set `true` if Redis runs externally (skips local launch) | `false` |
-| `POSTGRES_EXTERNAL` | Set `true` if PostgreSQL runs externally (skips local launch) | `false` |
 | `BOT_API_URL` | Bot live state API (for dashboard) | `http://127.0.0.1:3001` |
 | `BOT_API_SECRET` | Shared secret for dashboard→bot API auth | _(generate a random string)_ |
 
@@ -43,11 +40,25 @@ cp .env.example .env
 | `KLIPY_API` | Klipy API key for GIFs | `/gif`, `/anime`, `/cat`, etc. |
 | `GENIUS_API` | Genius API key for lyrics | `/lyrics` command |
 | `NEWS_API` | NewsAPI key for world news | `/world-news` command |
-| `YOUTUBE_API_KEY` | YouTube Data API key | Optional YouTube search support |
+| `YOUTUBE_API_KEY` | YouTube Data API key | Optional YouTube search metadata |
 | `TWITCH_CLIENT_ID` | Twitch app client ID | Stream alerts, IGDB search |
 | `TWITCH_CLIENT_SECRET` | Twitch app client secret | Stream alerts |
-| `IGDB_CLIENT_ID` | IGDB API client ID (uses Twitch) | `/game` command |
-| `IGDB_CLIENT_SECRET` | IGDB API client secret (uses Twitch) | `/game` command |
+
+## API Key Management
+
+All API keys can be stored in the database via the `/set api` slash command (DM only, bot owner required). DB keys take precedence over `.env` variables. Restart the bot after setting most keys (YouTube refresh token is applied immediately).
+
+| Service Key | Description | Notes |
+|-------------|-------------|-------|
+| `youtube-refresh-token` | YouTube OAuth refresh token | Set via `/set api youtube-oauth` or `YOUTUBE_REFRESH_TOKEN` in .env |
+| `youtube-api-key` | YouTube Data API v3 key | Optional — search metadata |
+| `spotify-client-id` | Spotify app client ID | Optional — LavaSrc has built-in tokens |
+| `spotify-client-secret` | Spotify app client secret | Optional |
+| `twitch-client-id` | Twitch app client ID | Required for stream alerts & IGDB |
+| `twitch-client-secret` | Twitch app client secret | Required |
+| `genius-api` | Genius API token | Optional — for /lyrics |
+| `news-api` | NewsAPI.org key | Optional — for /world-news |
+| `klipy-api` | Klipy GIF API key | Optional — for GIF commands |
 
 ## Redis
 

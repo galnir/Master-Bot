@@ -7,13 +7,15 @@ server:
 
 lavalink:
   plugins:
+    - dependency: "dev.lavalink.youtube:youtube-plugin:1.18.2"
+      repository: "https://maven.lavalink.dev/releases"
     - dependency: "com.github.topi314.lavasrc:lavasrc-plugin:4.8.3"
       snapshot: false
   server:
     password: "youshallnotpass"
     sources:
-      youtube: false            # Disabled — YouTube support removed in favor of SoundCloud (scsearch:)
-      soundcloud: true
+      youtube: false            # Disabled built-in source — use youtube-plugin instead
+      soundcloud: false           # Disabled — public API only returns 30s preview clips
       bandcamp: true
       vimeo: true
       nico: true
@@ -30,13 +32,55 @@ lavalink:
       rotation: true
       channelMix: true
       lowPass: true
-    playersTimeout: 300000
+    bufferDurationMs: 400
+    frameBufferDurationMs: 10000
+    opusEncodingQuality: 10
+    resamplingQuality: HIGH
+    trackStuckThresholdMs: 30000
+    playersTimeout: 0
 
 plugins:
+  youtube:
+    clients:
+      - TV
+      - TVHTML5_SIMPLY
+      - WEB
+      - WEBEMBEDDED
+      - ANDROID_VR
+    clientOptions:
+      TV:
+        playback: true
+        playlistLoading: false
+        searching: false
+        videoLoading: false
+      WEB:
+        playback: true
+        playlistLoading: true
+        searching: true
+        videoLoading: true
+      WEBEMBEDDED:
+        playback: true
+        playlistLoading: false
+        searching: false
+        videoLoading: true
+      TVHTML5_SIMPLY:
+        playback: true
+        playlistLoading: false
+        searching: true
+        videoLoading: true
+      ANDROID_VR:
+        playback: true
+        playlistLoading: true
+        searching: true
+        videoLoading: true
+    oauth:
+      enabled: true
+      cipherUrl: "https://cipher.kikkia.dev/"
   lavasrc:
+    # Resolves Spotify metadata to YouTube (SoundCloud removed — public API only returns previews)
     providers:
-      - "scsearch:\"%ISRC%\""   # Match by ISRC code first (most accurate)
-      - "scsearch:%QUERY%"       # Fallback to SoundCloud name search
+      - "ytsearch:\"%ISRC%\""   # Match by ISRC code first (most accurate)
+      - "ytsearch:%QUERY%"       # Fallback to YouTube name search
     sources:
       spotify: true
     spotify:

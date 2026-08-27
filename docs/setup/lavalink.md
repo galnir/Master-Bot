@@ -78,4 +78,5 @@ curl http://localhost:2333/version
 | `ClassNotFoundException` | Java version too old — install JDK 17 |
 | Connection refused | LavaLink not running or wrong port |
 | Spotify tracks fail | Check `SPOTIFY_CLIENT_ID` / `SPOTIFY_CLIENT_SECRET` env vars |
-| SoundCloud tracks fail | Check LavaLink logs and internet connectivity |
+| YouTube tracks fail | Run `/set api youtube-oauth` in DM with the bot to complete OAuth |
+| SoundCloud disabled | SoundCloud is intentionally disabled — public API only returns 30s previews |

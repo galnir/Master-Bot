@@ -17,6 +17,7 @@
 		"node": ">=v18.16.1"
 	},
 	"dependencies": {
+		"@kaname-png/plugin-subcommands-advanced": "^2.5.0",
 		"@master-bot/api": "^0.1.0",
 		"@napi-rs/canvas": "^0.1.44",
 		"@prisma/client": "^6.19.3",
@@ -24,6 +25,7 @@
 		"@sapphire/discord.js-utilities": "^7.1.2",
 		"@sapphire/framework": "^4.8.2",
 		"@sapphire/plugin-hmr": "^2.0.3",
+		"@sapphire/plugin-subcommands": "^7.0.1",
 		"@sapphire/time-utilities": "^1.7.10",
 		"@sapphire/utilities": "^3.13.0",
 		"@t3-oss/env-core": "^0.7.1",

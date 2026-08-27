@@ -5,8 +5,9 @@ import { container } from '@sapphire/framework';
 import { GeniusLyrics } from 'genius-discord-lyrics';
 import { PaginatedMessage } from '@sapphire/discord.js-utilities';
 import Logger from '../../lib/logger';
+import { getApiKey } from '../../lib/apiKeyManager';
 
-const genius = new GeniusLyrics(process.env.GENIUS_API || '');
+let genius: GeniusLyrics;
 
 @ApplyOptions<CommandOptions>({
 	name: 'lyrics',
@@ -51,6 +52,10 @@ export class LyricsCommand extends Command {
 		}
 
 		try {
+			if (!genius) {
+				const apiKey = getApiKey('genius-api') || '';
+				genius = new GeniusLyrics(apiKey);
+			}
 			const lyrics = (await genius.fetchLyrics(title)) as string;
 			const lyricsIndex = Math.round(lyrics.length / 4096) + 1;
 			const paginatedLyrics = new PaginatedMessage({

@@ -19,12 +19,16 @@ Required for stream alerts and IGDB game search.
 ```bash
 TWITCH_CLIENT_ID="your_client_id"
 TWITCH_CLIENT_SECRET="your_client_secret"
-IGDB_CLIENT_ID="your_client_id"         # Same as TWITCH_CLIENT_ID
-IGDB_CLIENT_SECRET="your_client_secret" # Same as TWITCH_CLIENT_SECRET
+```
+
+Or via the bot (DM only):
+```
+/set api set twitch-client-id your_client_id
+/set api set twitch-client-secret your_client_secret
 ```
 
 ## Notes
 
-- IGDB uses Twitch OAuth for authentication — same credentials
+- IGDB game search uses the same Twitch credentials automatically
 - Twitch API rate limit: 800 requests per minute (per user)
 - Client credentials don't require user login
