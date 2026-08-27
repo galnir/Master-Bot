@@ -6,7 +6,7 @@ import { PATHS, PORTS, ENV, loadPids, savePids, ensureLogsDir, freePort, isPortI
 
 ensureLogsDir();
 
-const PROD_ENV = { ...ENV, NODE_ENV: 'production' };
+const PROD_ENV = { ...process.env, ...ENV, NODE_ENV: 'production', AUTH_TRUST_HOST: 'true' };
 Object.assign(process.env, PROD_ENV);
 
 const C = {

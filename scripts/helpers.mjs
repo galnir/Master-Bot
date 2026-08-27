@@ -10,19 +10,35 @@ function loadEnv() {
   const envPath = join(ROOT, '.env');
   if (!existsSync(envPath)) return {};
   const env = {};
-  const lines = readFileSync(envPath, 'utf-8').split('\n');
+  const content = readFileSync(envPath, 'utf-8');
+  const lines = content.split(/\r?\n/);
   for (const line of lines) {
     const trimmed = line.trim();
     if (!trimmed || trimmed.startsWith('#')) continue;
     const eqIndex = trimmed.indexOf('=');
     if (eqIndex === -1) continue;
     const key = trimmed.slice(0, eqIndex).trim();
-    let value = trimmed.slice(eqIndex + 1).trim();
-    if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
-      value = value.slice(1, -1);
+    let val = trimmed.slice(eqIndex + 1).trim();
+
+    if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+      val = val.slice(1, -1);
+    } else {
+      const hashIndex = val.indexOf('#');
+      if (hashIndex !== -1) {
+        val = val.slice(0, hashIndex).trim();
+      }
     }
-    env[key] = value;
+    env[key] = val;
   }
+
+  // Ensure NextAuth v5 requirements for production mode
+  if (!env.AUTH_SECRET && env.NEXTAUTH_SECRET) {
+    env.AUTH_SECRET = env.NEXTAUTH_SECRET;
+  }
+  if (!env.AUTH_TRUST_HOST) {
+    env.AUTH_TRUST_HOST = 'true';
+  }
+
   return env;
 }
 
