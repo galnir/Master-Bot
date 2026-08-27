@@ -105,7 +105,7 @@ See [Contributing Guide](docs/contributing.md) for development setup.
 
 ## Contributors
 
-- **[Bacon Fixation](https://github.com/Bacon-Fixation)**: Countless core contributions & maintenance
+- ⭐ **[Bacon Fixation](https://github.com/Bacon-Fixation)** ⭐: Countless core contributions & maintenance
 - **[ModoSN](https://github.com/ModoSN)**: `/resolve-ip`, `/rps`, `/8ball`, `/bored`, `/trump`, `/advice`, `/kanye`, `/urban` commands and visual updates
 - **[PhantomNimbi](https://github.com/PhantomNimbi)**: GIF migration, LavaLink v4 migration, full dependency update, dashboard rewrite, bot-dashboard integration, command reorganization
 - **[Natemo6348](https://github.com/natemo)**: `/mute`, `/unmute` moderation commands
