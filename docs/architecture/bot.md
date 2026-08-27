@@ -6,6 +6,21 @@ The bot is built on the **Sapphire framework** (discord.js wrapper).
 
 `apps/bot/src/index.ts` — initializes the Sapphire client, registers listeners, connects to LavaLink.
 
+## Package Structure
+
+```
+apps/bot/
+├── scripts/              # Bot build & script copy utilities
+└── src/                  # Source code
+    ├── commands/         # Category-sorted slash commands
+    ├── lib/              # API, logger, music engine, twitch, structures
+    ├── listeners/        # Sapphire event listeners
+    ├── resources/        # Asset resources
+    ├── env.ts            # Bot environment validation
+    ├── index.ts          # Bot entry point
+    └── trpc.ts           # tRPC client connection to API
+```
+
 ## Bot API (port 3001)
 
 A modular HTTP API at `apps/bot/src/lib/api/` serves real-time data and owner-only endpoints:

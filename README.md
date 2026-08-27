@@ -57,6 +57,8 @@ Full documentation is in the [`docs/`](docs/) directory:
 Master-Bot/
 ├── apps/
 │   ├── bot/          # Discord bot (Sapphire + discord.js + lavalink-client)
+│   │   ├── scripts/  # Bot build & script copy utilities
+│   │   └── src/      # Commands, listeners, music engine & bot API
 │   └── dashboard/    # Web dashboard (Next.js 15 + React 19 + tRPC)
 ├── packages/
 │   ├── api/          # Shared tRPC routers

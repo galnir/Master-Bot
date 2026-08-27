@@ -6,6 +6,8 @@ Master-Bot is a **pnpm monorepo** with four main packages:
 Master-Bot/
 ├── apps/
 │   ├── bot/          # Discord bot (Sapphire framework)
+│   │   ├── scripts/  # Bot build & script copy utilities
+│   │   └── src/      # Commands, listeners, music engine & bot API
 │   └── dashboard/    # Next.js 15 dashboard
 ├── packages/
 │   ├── api/          # tRPC API (shared between bot & dashboard)

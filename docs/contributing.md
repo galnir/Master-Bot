@@ -32,12 +32,14 @@ pnpm dev
 
 ```
 Master-Bot/
-├── apps/bot/src/
-│   ├── commands/        # Slash commands
-│   ├── listeners/       # Gateway event listeners
-│   ├── preconditions/   # Command preconditions
-│   ├── lib/             # Shared utilities
-│   └── index.ts         # Bot entry point
+├── apps/bot/
+│   ├── scripts/         # Bot build & script copy utilities
+│   └── src/
+│       ├── commands/    # Slash commands
+│       ├── listeners/   # Gateway event listeners
+│       ├── preconditions/ # Command preconditions
+│       ├── lib/         # Shared utilities
+│       └── index.ts     # Bot entry point
 ├── apps/dashboard/      # Next.js dashboard
 ├── packages/api/        # tRPC routers
 ├── packages/db/         # Prisma schema
