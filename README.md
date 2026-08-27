@@ -65,6 +65,7 @@ Master-Bot/
 │   ├── auth/         # NextAuth.js configuration
 │   ├── config/       # Shared ESLint and Tailwind configs
 │   └── db/           # Prisma schema and client
+├── scripts/          # Root launchers, service checkers & process management
 ├── docs/             # Documentation
 └── turbo.json        # Turborepo build configuration
 ```

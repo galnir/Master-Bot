@@ -14,6 +14,7 @@ Master-Bot/
 │   ├── auth/         # NextAuth.js (Discord OAuth)
 │   ├── db/           # Prisma ORM (PostgreSQL)
 │   └── turbo/        # Shared Turborepo config
+├── scripts/          # Root launchers, service health checkers & process managers
 └── docs/             # Documentation (this site)
 ```
 
@@ -54,3 +55,19 @@ Discord Gateway ←→ Bot (Sapphire) ←→ LavaLink (music)
 - **tRPC Routers** — API endpoints shared between bot and dashboard
 - **Queue Persistence** — Music queue stored in Redis, survives restarts
 - **Command Toggles** — Per-server enable/disable commands via database
+
+## Process Launchers & Service Management (`scripts/`)
+
+The repository root `scripts/` directory manages service startup, TCP port health checking, PID tracking, and log output streaming:
+
+| Script | Command | Description |
+|--------|---------|-------------|
+| `scripts/dev.mjs` | `pnpm dev` | Full development launcher (`LOG_LEVEL=debug`, background services, filtered console UI) |
+| `scripts/start.mjs` | `pnpm start` | Full production launcher (`LOG_LEVEL=info`, `NODE_ENV=production`) |
+| `scripts/helpers.mjs` | — | Shared TCP port checking (`isPortOpen`), process tree killing, cross-platform `JAVA_HOME` resolution, and log formatters |
+| `scripts/start-bot.mjs` | `pnpm start:bot` | Standalone bot process launcher |
+| `scripts/start-dashboard.mjs` | `pnpm start:dashboard` | Standalone Next.js dashboard launcher |
+| `scripts/start-lavalink.mjs` | `pnpm start:lavalink` | Standalone LavaLink audio server launcher |
+| `scripts/status.mjs` | `pnpm status` | Displays live connection and process status of background services |
+| `scripts/stop.mjs` | `pnpm stop` | Terminates running service processes gracefully |
+| `scripts/logs.mjs` | `pnpm logs [service]` | Streams log files for specific services (`lavalink`, `bot`, `dashboard`, `tsc`) |

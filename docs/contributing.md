@@ -43,6 +43,7 @@ Master-Bot/
 ├── apps/dashboard/      # Next.js dashboard
 ├── packages/api/        # tRPC routers
 ├── packages/db/         # Prisma schema
+├── scripts/             # Root process launchers & service management scripts
 └── docs/                # Documentation
 ```
 
