@@ -105,16 +105,71 @@ See [Contributing Guide](docs/contributing.md) for development setup.
 
 ## Contributors
 
-| Contributor | Contributions |
-| :---: | --- |
-| [<img src="https://github.com/Bacon-Fixation.png?size=40" width="36" height="36" style="border-radius: 50%;" alt="Bacon Fixation" title="Bacon Fixation" />](https://github.com/Bacon-Fixation) | Countless core contributions & maintenance |
-| [<img src="https://github.com/ModoSN.png?size=40" width="36" height="36" style="border-radius: 50%;" alt="ModoSN" title="ModoSN" />](https://github.com/ModoSN) | `/resolve-ip`, `/rps`, `/8ball`, `/bored`, `/trump`, `/advice`, `/kanye`, `/urban` commands & visual updates |
-| [<img src="https://github.com/PhantomNimbi.png?size=40" width="36" height="36" style="border-radius: 50%;" alt="PhantomNimbi" title="PhantomNimbi" />](https://github.com/PhantomNimbi) | GIF migration, LavaLink v4 migration, full dependency update, dashboard rewrite, bot-dashboard integration, command reorganization |
-| [<img src="https://github.com/natemo.png?size=40" width="36" height="36" style="border-radius: 50%;" alt="Natemo6348" title="Natemo6348" />](https://github.com/natemo) | `/mute`, `/unmute` moderation commands |
-| [<img src="https://github.com/kfirmeg.png?size=40" width="36" height="36" style="border-radius: 50%;" alt="kfirmeg" title="kfirmeg" />](https://github.com/kfirmeg) | Play command flags & Docker containerization |
-| [<img src="https://github.com/rafaeldamasceno.png?size=40" width="36" height="36" style="border-radius: 50%;" alt="rafaeldamasceno" title="rafaeldamasceno" />](https://github.com/rafaeldamasceno) | `/trivia` music-trivia & Dockerfile improvements |
-| [<img src="https://github.com/navidmafi.png?size=40" width="36" height="36" style="border-radius: 50%;" alt="navidmafi" title="navidmafi" />](https://github.com/navidmafi) | `LeaveTimeOut` & `MaxResponseTime` voice options |
-| [<img src="https://github.com/NotKyoyo.png?size=40" width="36" height="36" style="border-radius: 50%;" alt="Kyoyo" title="Kyoyo" />](https://github.com/NotKyoyo) | Added back `/nowplaying` |
-| [<img src="https://github.com/MontejoJorge.png?size=40" width="36" height="36" style="border-radius: 50%;" alt="MontejoJorge" title="MontejoJorge" />](https://github.com/MontejoJorge) | Added back `/remind` |
-| [<img src="https://github.com/Malok.png?size=40" width="36" height="36" style="border-radius: 50%;" alt="malokdev" title="malokdev" />](https://github.com/Malok) | `/uptime` command |
-| [<img src="https://github.com/chimaerra.png?size=40" width="36" height="36" style="border-radius: 50%;" alt="chimaerra" title="chimaerra" />](https://github.com/chimaerra) | Minor command fixes & tweaks |
+<table>
+  <tr>
+    <td align="center">
+      <a href="https://github.com/Bacon-Fixation"><img src="https://github.com/Bacon-Fixation.png?size=40" width="36" height="36" style="border-radius: 50%;" alt="Bacon Fixation" title="Bacon Fixation" /></a>
+    </td>
+    <td>Countless core contributions &amp; maintenance</td>
+  </tr>
+  <tr>
+    <td align="center">
+      <a href="https://github.com/ModoSN"><img src="https://github.com/ModoSN.png?size=40" width="36" height="36" style="border-radius: 50%;" alt="ModoSN" title="ModoSN" /></a>
+    </td>
+    <td><code>/resolve-ip</code>, <code>/rps</code>, <code>/8ball</code>, <code>/bored</code>, <code>/trump</code>, <code>/advice</code>, <code>/kanye</code>, <code>/urban</code> commands &amp; visual updates</td>
+  </tr>
+  <tr>
+    <td align="center">
+      <a href="https://github.com/PhantomNimbi"><img src="https://github.com/PhantomNimbi.png?size=40" width="36" height="36" style="border-radius: 50%;" alt="PhantomNimbi" title="PhantomNimbi" /></a>
+    </td>
+    <td>GIF migration, LavaLink v4 migration, full dependency update, dashboard rewrite, bot-dashboard integration, command reorganization</td>
+  </tr>
+  <tr>
+    <td align="center">
+      <a href="https://github.com/natemo"><img src="https://github.com/natemo.png?size=40" width="36" height="36" style="border-radius: 50%;" alt="Natemo6348" title="Natemo6348" /></a>
+    </td>
+    <td><code>/mute</code>, <code>/unmute</code> moderation commands</td>
+  </tr>
+  <tr>
+    <td align="center">
+      <a href="https://github.com/kfirmeg"><img src="https://github.com/kfirmeg.png?size=40" width="36" height="36" style="border-radius: 50%;" alt="kfirmeg" title="kfirmeg" /></a>
+    </td>
+    <td>Play command flags &amp; Docker containerization</td>
+  </tr>
+  <tr>
+    <td align="center">
+      <a href="https://github.com/rafaeldamasceno"><img src="https://github.com/rafaeldamasceno.png?size=40" width="36" height="36" style="border-radius: 50%;" alt="rafaeldamasceno" title="rafaeldamasceno" /></a>
+    </td>
+    <td><code>/trivia</code> music-trivia &amp; Dockerfile improvements</td>
+  </tr>
+  <tr>
+    <td align="center">
+      <a href="https://github.com/navidmafi"><img src="https://github.com/navidmafi.png?size=40" width="36" height="36" style="border-radius: 50%;" alt="navidmafi" title="navidmafi" /></a>
+    </td>
+    <td><code>LeaveTimeOut</code> &amp; <code>MaxResponseTime</code> voice options</td>
+  </tr>
+  <tr>
+    <td align="center">
+      <a href="https://github.com/NotKyoyo"><img src="https://github.com/NotKyoyo.png?size=40" width="36" height="36" style="border-radius: 50%;" alt="Kyoyo" title="Kyoyo" /></a>
+    </td>
+    <td>Added back <code>/nowplaying</code></td>
+  </tr>
+  <tr>
+    <td align="center">
+      <a href="https://github.com/MontejoJorge"><img src="https://github.com/MontejoJorge.png?size=40" width="36" height="36" style="border-radius: 50%;" alt="MontejoJorge" title="MontejoJorge" /></a>
+    </td>
+    <td>Added back <code>/remind</code></td>
+  </tr>
+  <tr>
+    <td align="center">
+      <a href="https://github.com/Malok"><img src="https://github.com/Malok.png?size=40" width="36" height="36" style="border-radius: 50%;" alt="malokdev" title="malokdev" /></a>
+    </td>
+    <td><code>/uptime</code> command</td>
+  </tr>
+  <tr>
+    <td align="center">
+      <a href="https://github.com/chimaerra"><img src="https://github.com/chimaerra.png?size=40" width="36" height="36" style="border-radius: 50%;" alt="chimaerra" title="chimaerra" /></a>
+    </td>
+    <td>Minor command fixes &amp; tweaks</td>
+  </tr>
+</table>
