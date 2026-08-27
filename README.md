@@ -106,15 +106,15 @@ See [Contributing Guide](docs/contributing.md) for development setup.
 ## Contributors
 
 | Contributor | Contributions |
-| --- | --- |
-| [<img src="https://github.com/Bacon-Fixation.png?size=40" width="32" height="32" align="center" style="border-radius: 50%;" alt="Bacon Fixation" /> **Bacon Fixation**](https://github.com/Bacon-Fixation) | Countless core contributions & maintenance |
-| [<img src="https://github.com/ModoSN.png?size=40" width="32" height="32" align="center" style="border-radius: 50%;" alt="ModoSN" /> **ModoSN**](https://github.com/ModoSN) | `/resolve-ip`, `/rps`, `/8ball`, `/bored`, `/trump`, `/advice`, `/kanye`, `/urban` commands & visual updates |
-| [<img src="https://github.com/PhantomNimbi.png?size=40" width="32" height="32" align="center" style="border-radius: 50%;" alt="PhantomNimbi" /> **PhantomNimbi**](https://github.com/PhantomNimbi) | GIF migration, LavaLink v4 migration, full dependency update, dashboard rewrite, bot-dashboard integration, command reorganization |
-| [<img src="https://github.com/natemo.png?size=40" width="32" height="32" align="center" style="border-radius: 50%;" alt="Natemo6348" /> **Natemo6348**](https://github.com/natemo) | `/mute`, `/unmute` moderation commands |
-| [<img src="https://github.com/kfirmeg.png?size=40" width="32" height="32" align="center" style="border-radius: 50%;" alt="kfirmeg" /> **kfirmeg**](https://github.com/kfirmeg) | Play command flags & Docker containerization |
-| [<img src="https://github.com/rafaeldamasceno.png?size=40" width="32" height="32" align="center" style="border-radius: 50%;" alt="rafaeldamasceno" /> **rafaeldamasceno**](https://github.com/rafaeldamasceno) | `/trivia` music-trivia & Dockerfile improvements |
-| [<img src="https://github.com/navidmafi.png?size=40" width="32" height="32" align="center" style="border-radius: 50%;" alt="navidmafi" /> **navidmafi**](https://github.com/navidmafi) | `LeaveTimeOut` & `MaxResponseTime` voice options |
-| [<img src="https://github.com/NotKyoyo.png?size=40" width="32" height="32" align="center" style="border-radius: 50%;" alt="Kyoyo" /> **Kyoyo**](https://github.com/NotKyoyo) | Added back `/nowplaying` |
-| [<img src="https://github.com/MontejoJorge.png?size=40" width="32" height="32" align="center" style="border-radius: 50%;" alt="MontejoJorge" /> **MontejoJorge**](https://github.com/MontejoJorge) | Added back `/remind` |
-| [<img src="https://github.com/Malok.png?size=40" width="32" height="32" align="center" style="border-radius: 50%;" alt="malokdev" /> **malokdev**](https://github.com/Malok) | `/uptime` command |
-| [<img src="https://github.com/chimaerra.png?size=40" width="32" height="32" align="center" style="border-radius: 50%;" alt="chimaerra" /> **chimaerra**](https://github.com/chimaerra) | Minor command fixes & tweaks |
+| :---: | --- |
+| [<img src="https://github.com/Bacon-Fixation.png?size=40" width="36" height="36" style="border-radius: 50%;" alt="Bacon Fixation" title="Bacon Fixation" />](https://github.com/Bacon-Fixation) | Countless core contributions & maintenance |
+| [<img src="https://github.com/ModoSN.png?size=40" width="36" height="36" style="border-radius: 50%;" alt="ModoSN" title="ModoSN" />](https://github.com/ModoSN) | `/resolve-ip`, `/rps`, `/8ball`, `/bored`, `/trump`, `/advice`, `/kanye`, `/urban` commands & visual updates |
+| [<img src="https://github.com/PhantomNimbi.png?size=40" width="36" height="36" style="border-radius: 50%;" alt="PhantomNimbi" title="PhantomNimbi" />](https://github.com/PhantomNimbi) | GIF migration, LavaLink v4 migration, full dependency update, dashboard rewrite, bot-dashboard integration, command reorganization |
+| [<img src="https://github.com/natemo.png?size=40" width="36" height="36" style="border-radius: 50%;" alt="Natemo6348" title="Natemo6348" />](https://github.com/natemo) | `/mute`, `/unmute` moderation commands |
+| [<img src="https://github.com/kfirmeg.png?size=40" width="36" height="36" style="border-radius: 50%;" alt="kfirmeg" title="kfirmeg" />](https://github.com/kfirmeg) | Play command flags & Docker containerization |
+| [<img src="https://github.com/rafaeldamasceno.png?size=40" width="36" height="36" style="border-radius: 50%;" alt="rafaeldamasceno" title="rafaeldamasceno" />](https://github.com/rafaeldamasceno) | `/trivia` music-trivia & Dockerfile improvements |
+| [<img src="https://github.com/navidmafi.png?size=40" width="36" height="36" style="border-radius: 50%;" alt="navidmafi" title="navidmafi" />](https://github.com/navidmafi) | `LeaveTimeOut` & `MaxResponseTime` voice options |
+| [<img src="https://github.com/NotKyoyo.png?size=40" width="36" height="36" style="border-radius: 50%;" alt="Kyoyo" title="Kyoyo" />](https://github.com/NotKyoyo) | Added back `/nowplaying` |
+| [<img src="https://github.com/MontejoJorge.png?size=40" width="36" height="36" style="border-radius: 50%;" alt="MontejoJorge" title="MontejoJorge" />](https://github.com/MontejoJorge) | Added back `/remind` |
+| [<img src="https://github.com/Malok.png?size=40" width="36" height="36" style="border-radius: 50%;" alt="malokdev" title="malokdev" />](https://github.com/Malok) | `/uptime` command |
+| [<img src="https://github.com/chimaerra.png?size=40" width="36" height="36" style="border-radius: 50%;" alt="chimaerra" title="chimaerra" />](https://github.com/chimaerra) | Minor command fixes & tweaks |
