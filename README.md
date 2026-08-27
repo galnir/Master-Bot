@@ -105,14 +105,14 @@ See [Contributing Guide](docs/contributing.md) for development setup.
 
 ## Contributors
 
-- [![Bacon Fixation](https://github.com/Bacon-Fixation.png?size=40)](https://github.com/Bacon-Fixation) **[Bacon Fixation](https://github.com/Bacon-Fixation)** — Countless core contributions & maintenance
-- [![ModoSN](https://github.com/ModoSN.png?size=40)](https://github.com/ModoSN) **[ModoSN](https://github.com/ModoSN)** — `/resolve-ip`, `/rps`, `/8ball`, `/bored`, `/trump`, `/advice`, `/kanye`, `/urban` commands and visual updates
-- [![PhantomNimbi](https://github.com/PhantomNimbi.png?size=40)](https://github.com/PhantomNimbi) **[PhantomNimbi](https://github.com/PhantomNimbi)** — GIF migration, LavaLink v4 migration, full dependency update, dashboard rewrite, bot-dashboard integration, command reorganization
-- [![Natemo6348](https://github.com/natemo.png?size=40)](https://github.com/natemo) **[Natemo6348](https://github.com/natemo)** — `/mute`, `/unmute` moderation commands
-- [![kfirmeg](https://github.com/kfirmeg.png?size=40)](https://github.com/kfirmeg) **[kfirmeg](https://github.com/kfirmeg)** — play command flags, dockerization
-- [![rafaeldamasceno](https://github.com/rafaeldamasceno.png?size=40)](https://github.com/rafaeldamasceno) **[rafaeldamasceno](https://github.com/rafaeldamasceno)** — `/trivia` music-trivia and Dockerfile improvements
-- [![navidmafi](https://github.com/navidmafi.png?size=40)](https://github.com/navidmafi) **[navidmafi](https://github.com/navidmafi)** — `LeaveTimeOut` and `MaxResponseTime` options
-- [![Kyoyo](https://github.com/NotKyoyo.png?size=40)](https://github.com/NotKyoyo) **[Kyoyo](https://github.com/NotKyoyo)** — added back `/nowplaying`
-- [![MontejoJorge](https://github.com/MontejoJorge.png?size=40)](https://github.com/MontejoJorge) **[MontejoJorge](https://github.com/MontejoJorge)** — added back `/remind`
-- [![malokdev](https://github.com/Malok.png?size=40)](https://github.com/Malok) **[malokdev](https://github.com/Malok)** — `/uptime` command
-- [![chimaerra](https://github.com/chimaerra.png?size=40)](https://github.com/chimaerra) **[chimaerra](https://github.com/chimaerra)** — minor command tweaks
+- [![Bacon Fixation](https://github.com/Bacon-Fixation.png?size=40)](https://github.com/Bacon-Fixation) **[Bacon Fixation](https://github.com/Bacon-Fixation)**: Countless core contributions & maintenance
+- [![ModoSN](https://github.com/ModoSN.png?size=40)](https://github.com/ModoSN) **[ModoSN](https://github.com/ModoSN)**: `/resolve-ip`, `/rps`, `/8ball`, `/bored`, `/trump`, `/advice`, `/kanye`, `/urban` commands and visual updates
+- [![PhantomNimbi](https://github.com/PhantomNimbi.png?size=40)](https://github.com/PhantomNimbi) **[PhantomNimbi](https://github.com/PhantomNimbi)**: GIF migration, LavaLink v4 migration, full dependency update, dashboard rewrite, bot-dashboard integration, command reorganization
+- [![Natemo6348](https://github.com/natemo.png?size=40)](https://github.com/natemo) **[Natemo6348](https://github.com/natemo)**: `/mute`, `/unmute` moderation commands
+- [![kfirmeg](https://github.com/kfirmeg.png?size=40)](https://github.com/kfirmeg) **[kfirmeg](https://github.com/kfirmeg)**: play command flags, dockerization
+- [![rafaeldamasceno](https://github.com/rafaeldamasceno.png?size=40)](https://github.com/rafaeldamasceno) **[rafaeldamasceno](https://github.com/rafaeldamasceno)**: `/trivia` music-trivia and Dockerfile improvements
+- [![navidmafi](https://github.com/navidmafi.png?size=40)](https://github.com/navidmafi) **[navidmafi](https://github.com/navidmafi)**: `LeaveTimeOut` and `MaxResponseTime` options
+- [![Kyoyo](https://github.com/NotKyoyo.png?size=40)](https://github.com/NotKyoyo) **[Kyoyo](https://github.com/NotKyoyo)**: added back `/nowplaying`
+- [![MontejoJorge](https://github.com/MontejoJorge.png?size=40)](https://github.com/MontejoJorge) **[MontejoJorge](https://github.com/MontejoJorge)**: added back `/remind`
+- [![malokdev](https://github.com/Malok.png?size=40)](https://github.com/Malok) **[malokdev](https://github.com/Malok)**: `/uptime` command
+- [![chimaerra](https://github.com/chimaerra.png?size=40)](https://github.com/chimaerra) **[chimaerra](https://github.com/chimaerra)**: minor command tweaks
