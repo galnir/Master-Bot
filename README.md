@@ -2,8 +2,13 @@
 
 A Discord Music Bot written in TypeScript using Sapphire, discord.js, Next.js and React.
 
-[![image](https://img.shields.io/badge/language-typescript-blue)](https://www.typescriptlang.org)
-[![image](https://img.shields.io/badge/node-%3E%3D%2022.0.0-blue)](https://nodejs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![pnpm](https://img.shields.io/badge/pnpm-9.x-F69220?logo=pnpm&logoColor=white)](https://pnpm.io/)
+[![discord.js](https://img.shields.io/badge/discord.js-v14-5865F2?logo=discord&logoColor=white)](https://discord.js.org/)
+[![LavaLink](https://img.shields.io/badge/LavaLink-v4.2-red)](https://github.com/lavalink-devs/Lavalink)
+[![Next.js](https://img.shields.io/badge/Next.js-15-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![License](https://img.shields.io/badge/license-MIT-brightgreen)](LICENSE)
 
 ## System Dependencies
 
