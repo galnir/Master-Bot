@@ -6,13 +6,13 @@ import { PATHS, PORTS, ENV, loadPids, savePids, ensureLogsDir, freePort, isPortI
 
 ensureLogsDir();
 
-const PROD_ENV = { ...process.env, ...ENV, NODE_ENV: 'production', AUTH_TRUST_HOST: 'true' };
+const PROD_ENV = { ...ENV, NODE_ENV: 'production', LOG_LEVEL: 'info' };
 Object.assign(process.env, PROD_ENV);
 
 const C = {
   lavalink:   '\x1b[36m',
   bot:        '\x1b[32m',
-  redis:      '\x1b[33m',
+  tsc:        '\x1b[33m',
   dashboard:  '\x1b[35m',
   start:      '\x1b[37m',
 };
@@ -36,7 +36,7 @@ function info(msg) { console.log(fmt('start', msg)); }
 // ── Process output is logged to files only ───────────────────
 // Console shows only the start script's own messages.
 
-function shouldShowToConsole(_name, _line) {
+function shouldShowToConsole(name, line) {
   // Never show process output in console — all goes to log files
   return false;
 }
@@ -72,17 +72,17 @@ function startService(name, command, args, opts = {}) {
   return child;
 }
 
-// ── Build bot & packages for production ──────────────────────
-info('Building Master-Bot for production...');
+// ── Build bot ───────────────────────────────────────────────
+info('Building bot...');
 try {
-  execSync('pnpm build', { cwd: PATHS.root, stdio: 'pipe', windowsHide: true, env: PROD_ENV });
+  execSync('pnpm -F @master-bot/bot build', { cwd: PATHS.root, stdio: 'pipe', windowsHide: true, env: PROD_ENV });
   execSync('pnpm -F @master-bot/bot copy-scripts', { cwd: PATHS.root, stdio: 'pipe', windowsHide: true, env: PROD_ENV });
 } catch (e) {
-  console.log(`${RED}${BOLD}Production build failed!${RST}`);
+  console.log(`${RED}${BOLD}Bot build failed!${RST}`);
   console.log(e.stdout?.toString() || e.message);
   process.exit(1);
 }
-info('Production build completed successfully.');
+info('Bot built successfully.');
 
 // ── Free configured ports ─────────────────────────────────────
 info('Freeing configured ports...');
@@ -90,22 +90,21 @@ if (PROD_ENV.LAVALINK_EXTERNAL !== 'true') await freePort(PORTS.lava);
 await freePort(PORTS.dashboard);
 await freePort(PORTS.botApi);
 
-// ── Ensure local Redis is running ────────────────────────────
+// ── Start services (all shell: false, full paths) ───────────
 const redisInUse = await isPortInUse(PORTS.redis).catch(() => false);
 if (!redisInUse) {
-  info('Starting local Redis server...');
-  startService('redis', PATHS.redis, []);
+	info('Starting local Redis server...');
+	startService('redis', PATHS.redis, []);
 }
 
-// ── Start production services ───────────────────────────────
 if (PROD_ENV.LAVALINK_EXTERNAL !== 'true') {
-  startService('lavalink', PATHS.java, ['-Xmx1G', '-jar', 'Lavalink.jar']);
+	startService('lavalink', PATHS.java, ['-Xmx1G', '-jar', 'Lavalink.jar']);
 } else {
-  info('LavaLink external — skipping local launch');
+	info('LavaLink external — skipping local launch');
 }
-
+startService('tsc', PATHS.node, [PATHS.tsc, '--watch'], { cwd: PATHS.bot });
 startService('bot', PATHS.node, ['dist/index.js'], { cwd: PATHS.bot });
-startService('dashboard', PATHS.node, [PATHS.next, 'start', '-p', String(PORTS.dashboard)], { cwd: PATHS.dashboard });
+startService('dashboard', PATHS.node, [PATHS.next, 'dev', '-p', String(PORTS.dashboard)], { cwd: PATHS.dashboard });
 
 // Save PIDs
 const pids = {};
@@ -114,7 +113,7 @@ savePids(pids);
 
 // ── Banner ──────────────────────────────────────────────────
 console.log('');
-console.log(`${GREEN}${BOLD}  Master-Bot (Production)${RST} ${DIM}running${RST}`);
+console.log(`${GREEN}${BOLD}  Master-Bot (Production Mode)${RST} ${DIM}running${RST}`);
 console.log(`${DIM}  ─────────────────────────────────────────${RST}`);
 if (PROD_ENV.LAVALINK_EXTERNAL !== 'true') {
   console.log(`  LavaLink   ${DIM}http://localhost:${PORTS.lava}${RST}`);
